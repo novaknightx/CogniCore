@@ -211,7 +211,7 @@ class CogniCore:
     def feedback(self, question, answer, good, reason=""):
         return self.learner.feedback(self.last_episode, question, answer, good, reason)
 
-    def generate_quiz(self, filename, count=3):
+    def generate_quiz(self, filename, count=3, focus=""):
         """Generate interactive multiple-choice study questions from a local knowledge file."""
         import json as _json
         import random as _random
@@ -219,8 +219,10 @@ class CogniCore:
         text = self.knowledge.read_file(filename, max_chars=2400)
         if not text:
             return []
+        focus_line = f"USER FOCUS / REQUIREMENT: {focus.strip()}\n" if (focus or "").strip() else ""
         prompt = (
             f"Based ONLY on these study notes from {filename}, create {count} multiple-choice questions.\n"
+            f"{focus_line}"
             "Return ONLY a valid JSON array of objects with keys: "
             '"q" (question string), "options" (array of 4 short strings), '
             '"answer" (0-based integer index 0..3), "explanation" (1 short sentence).\n\n'

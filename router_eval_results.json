@@ -1,41 +1,41 @@
 {
-  "total": 24,
-  "regex_correct": 15,
-  "regex_pct": 62.5,
-  "regex_macro_f1": 0.5701,
-  "softmax_correct": 23,
-  "softmax_pct": 95.8,
-  "softmax_macro_f1": 0.9581,
+  "total": 100,
+  "regex_correct": 49,
+  "regex_pct": 49.0,
+  "regex_macro_f1": 0.4448,
+  "softmax_correct": 88,
+  "softmax_pct": 88.0,
+  "softmax_macro_f1": 0.8789,
   "per_class_f1": {
-    "greeting": 0.9091,
-    "chat": 0.9231,
+    "greeting": 0.8511,
+    "chat": 0.7917,
     "plan": 1.0,
-    "answer": 1.0
+    "answer": 0.8727
   },
   "confusion_matrix": {
     "greeting": {
-      "greeting": 5,
-      "chat": 1,
+      "greeting": 20,
+      "chat": 3,
       "plan": 0,
-      "answer": 0
+      "answer": 2
     },
     "chat": {
-      "greeting": 0,
-      "chat": 6,
+      "greeting": 2,
+      "chat": 19,
       "plan": 0,
-      "answer": 0
+      "answer": 4
     },
     "plan": {
       "greeting": 0,
       "chat": 0,
-      "plan": 6,
+      "plan": 25,
       "answer": 0
     },
     "answer": {
       "greeting": 0,
-      "chat": 0,
+      "chat": 1,
       "plan": 0,
-      "answer": 6
+      "answer": 24
     }
   },
   "loss_history": [

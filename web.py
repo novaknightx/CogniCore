@@ -82,6 +82,7 @@ def create_app(cos=None):
                 "retrieval_eval": _load_json("retrieval_eval_results.json"),
                 "ablation": _load_json("ablation_results.json"),
                 "learning_eval": _load_json("learning_eval_results.json"),
+                "history": engine.memory.get_history(20),
             }
 
         def do_GET(self):
@@ -284,11 +285,12 @@ def create_app(cos=None):
             if self.path == "/api/quiz":
                 fname = os.path.basename((data.get("filename") or "").strip())
                 count = int(data.get("count") or 3)
+                focus = (data.get("focus") or "").strip()
                 if not fname:
                     self._send_json({"error": "Missing filename"}, 400)
                     return
                 with lock:
-                    questions = engine.generate_quiz(fname, count=max(1, min(count, 5)))
+                    questions = engine.generate_quiz(fname, count=max(1, min(count, 5)), focus=focus)
                 self._send_json({"filename": fname, "questions": questions})
                 return
 

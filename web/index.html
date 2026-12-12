@@ -598,15 +598,19 @@
             <p>Generate interactive MCQs from your notes. Wrong answers are saved to memory for review.</p>
           </div>
         </div>
-        <div class="page-card">
+      <div class="page-card">
           <div class="quiz-setup">
-            <select id="quiz-page-file" class="btn-sm" style="flex:1;min-width:180px;height:38px;font-size:13px;"></select>
+            <select id="quiz-page-file" class="btn-sm" style="flex:1;min-width:160px;height:38px;font-size:13px;"></select>
+            <label class="btn-sm" style="height:38px;display:inline-flex;align-items:center;cursor:pointer;border-color:rgba(94,234,212,.4);color:var(--mint);">
+              + Upload PDF / Note<input type="file" accept=".txt,.md,.pdf" style="display:none;" onchange="uploadForQuiz(event)" />
+            </label>
             <select id="quiz-page-count" class="btn-sm" style="height:38px;font-size:13px;">
               <option value="3" selected>3 questions</option>
               <option value="5">5 questions</option>
             </select>
             <button type="button" class="send-btn" id="quiz-page-btn" style="width:auto;padding:0 20px;height:38px;font-size:13px;" onclick="startQuizPage()">Start quiz</button>
           </div>
+          <input id="quiz-page-focus" style="width:100%;margin-top:10px;background:var(--bg);border:1px solid var(--border-strong);border-radius:9px;padding:9px 12px;color:var(--text);font-size:13px;outline:none;" placeholder="Optional focus (e.g. backpropagation only, beginner level, formulas, definitions…)" />
         </div>
         <div id="quiz-page-score"></div>
         <div id="quiz-page-box" style="display:flex;flex-direction:column;gap:12px;">
@@ -699,6 +703,7 @@
           <div style="display:flex;gap:6px;"><input id="prof-goal" placeholder="Goal" /><button class="btn-sm" onclick="saveProfile('goal','prof-goal')">Save</button></div>
         </div>
       </div>
+      <div class="section"><h3>Progress &amp; Memory Timeline</h3><div id="history-box" class="muted" style="font-size:12px;">Changes to your goals, style &amp; quiz score appear here — never forgotten.</div></div>
       <div class="section"><h3>Synthesized Insights</h3><div id="insights-box" class="muted" style="font-size:12px;">None yet.</div></div>
       <div class="section"><h3>Learned Lessons</h3><div id="lessons-box" class="muted" style="font-size:12px;">None yet.</div></div>
       <div class="section"><h3>Stored Facts</h3><div id="facts-box" class="muted" style="font-size:12px;">None yet.</div></div>
@@ -946,6 +951,13 @@
       document.getElementById('insights-box').innerHTML = renderMemoryItems(st.insight_items);
       document.getElementById('lessons-box').innerHTML = renderMemoryItems(st.lesson_items);
       document.getElementById('facts-box').innerHTML = renderMemoryItems(st.fact_items);
+      const hBox = document.getElementById('history-box');
+      if (hBox) {
+        const hist = st.history || [];
+        hBox.innerHTML = hist.length
+          ? hist.slice(0, 10).map(h => `<div class="kv"><span class="muted">${esc(h.key)}</span><span style="text-align:right;">${h.old ? `<span class="muted">${esc(h.old.slice(0,22))}</span> → ` : ''}<strong>${esc(h.new.slice(0,28))}</strong></span></div>`).join('')
+          : '<span class="muted">Changes to your goals, style &amp; quiz score appear here.</span>';
+      }
 
       const files = (st.knowledge_files || []).map(f =>
         `<button type="button" class="quick-btn" onclick="usePrompt('/read ${esc(f)}')">${esc(f)}</button>`
@@ -1239,9 +1251,32 @@
     let currentDrawerQuizFile = '';
     let currentGraphNodes = [];
 
+    async function uploadForQuiz(ev) {
+      const file = ev.target.files?.[0]; if (!file) return;
+      const box = document.getElementById('quiz-page-box');
+      if (box) box.innerHTML = `<div class="page-card muted">Uploading and indexing <strong>${esc(file.name)}</strong>…</div>`;
+      const reader = new FileReader();
+      reader.onload = async () => {
+        const b64 = String(reader.result).split(',')[1] || '';
+        const r = await fetch('/api/knowledge/upload', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({filename:file.name, data_b64:b64})});
+        const res = await r.json();
+        if (res.state) {
+          renderState(res.state);
+          const sel = document.getElementById('quiz-page-file');
+          if (sel) sel.value = res.saved;
+          if (box) box.innerHTML = `<div class="page-card" style="border-color:rgba(94,234,212,.4);">Uploaded <strong>${esc(res.saved)}</strong>! Add an optional focus above and click <strong>Start quiz</strong>.</div>`;
+        } else {
+          alert(res.error || 'Upload failed');
+        }
+      };
+      reader.readAsDataURL(file);
+      ev.target.value = '';
+    }
+
     async function startQuizPage() {
       const fn = document.getElementById('quiz-page-file')?.value;
       const count = parseInt(document.getElementById('quiz-page-count')?.value || '3', 10);
+      const focus = (document.getElementById('quiz-page-focus')?.value || '').trim();
       const box = document.getElementById('quiz-page-box');
       const score = document.getElementById('quiz-page-score');
       const btn = document.getElementById('quiz-page-btn');
@@ -1251,7 +1286,7 @@
       if (score) score.innerHTML = '';
       box.innerHTML = `<div class="page-card"><div class="thinking-wrap"><span class="think-orb"></span><span class="think-label">Generating ${count} quiz questions from ${esc(fn)}</span><span class="think-dots"><i></i><i></i><i></i></span></div></div>`;
       try {
-        const res = await (await fetch('/api/quiz', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({filename:fn,count})})).json();
+        const res = await (await fetch('/api/quiz', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({filename:fn,count,focus})})).json();
         const qs = res.questions || [];
         currentPageQuiz = qs;
         currentPageQuizFile = fn;

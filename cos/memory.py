@@ -58,6 +58,9 @@ class Memory:
             if "last_accessed" not in cols:
                 self.db.execute("ALTER TABLE memories ADD COLUMN last_accessed REAL")
             self.db.execute("CREATE TABLE IF NOT EXISTS profile(key TEXT PRIMARY KEY, value TEXT)")
+            self.db.execute("""CREATE TABLE IF NOT EXISTS profile_history(
+                id INTEGER PRIMARY KEY AUTOINCREMENT, key TEXT, old_value TEXT,
+                new_value TEXT, created REAL)""")
             self.db.execute("CREATE TABLE IF NOT EXISTS sessions(id TEXT PRIMARY KEY, title TEXT, updated REAL)")
             self.db.execute("""CREATE TABLE IF NOT EXISTS chat_messages(
                 id INTEGER PRIMARY KEY AUTOINCREMENT, session_id TEXT, role TEXT,
@@ -290,9 +293,30 @@ class Memory:
     # ---- profile ----
     def set_profile(self, key, value):
         value = redact(value)
+        now = time.time()
         with self._lock:
+            row = self.db.execute("SELECT value FROM profile WHERE key=?", (key,)).fetchone()
+            old_val = row[0] if row else None
+            if old_val is not None and old_val != value and key in ("name", "goal", "style", "quiz_accuracy"):
+                self.db.execute(
+                    "INSERT INTO profile_history(key, old_value, new_value, created) VALUES(?,?,?,?)",
+                    (key, old_val, value, now),
+                )
+            elif old_val is None and value and key in ("goal", "quiz_accuracy"):
+                self.db.execute(
+                    "INSERT INTO profile_history(key, old_value, new_value, created) VALUES(?,?,?,?)",
+                    (key, "", value, now),
+                )
             self.db.execute("INSERT OR REPLACE INTO profile(key,value) VALUES(?,?)", (key, value))
             self.db.commit()
+
+    def get_history(self, limit=25):
+        with self._lock:
+            rows = self.db.execute(
+                "SELECT key, old_value, new_value, created FROM profile_history ORDER BY id DESC LIMIT ?",
+                (limit,),
+            ).fetchall()
+            return [{"key": r[0], "old": r[1], "new": r[2], "created": r[3]} for r in rows]
 
     def get_profile(self):
         with self._lock:
