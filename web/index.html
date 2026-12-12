@@ -405,6 +405,61 @@
     .voice-reply { width: 100%; max-height: 80px; overflow-y: auto; font-size: 12.5px; color: var(--muted); }
     .voice-controls, .voice-settings { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; align-items: center; width: 100%; }
     .voice-settings { padding-top: 10px; border-top: 1px solid var(--border); font-size: 11.5px; color: var(--muted); }
+    /* Live Thinking Animation */
+    .thinking-wrap {
+      display: inline-flex; align-items: center; gap: 10px;
+      padding: 8px 14px; border-radius: 12px;
+      background: var(--surface); border: 1px solid rgba(94, 234, 212, 0.22);
+      position: relative; overflow: hidden;
+    }
+    .thinking-wrap::after {
+      content: ""; position: absolute; inset: 0;
+      background: linear-gradient(90deg, transparent, rgba(94, 234, 212, 0.08), transparent);
+      transform: translateX(-100%);
+      animation: thinkShimmer 1.6s ease-in-out infinite;
+    }
+    @keyframes thinkShimmer { to { transform: translateX(100%); } }
+    .think-orb {
+      width: 9px; height: 9px; border-radius: 50%; background: var(--mint);
+      box-shadow: 0 0 10px rgba(94, 234, 212, 0.8);
+      animation: thinkPulse 1.1s ease-in-out infinite;
+    }
+    @keyframes thinkPulse { 0%,100% { transform: scale(.85); opacity: .65; } 50% { transform: scale(1.25); opacity: 1; } }
+    .think-label {
+      font-size: 13px; color: #cbd5e1; font-weight: 500;
+    }
+    .think-dots { display: inline-flex; gap: 4px; align-items: center; margin-left: 2px; }
+    .think-dots i {
+      width: 5px; height: 5px; border-radius: 50%; background: var(--mint); opacity: .35;
+      animation: thinkDot 1.2s ease-in-out infinite;
+    }
+    .think-dots i:nth-child(2) { animation-delay: .18s; }
+    .think-dots i:nth-child(3) { animation-delay: .36s; }
+    @keyframes thinkDot { 0%,80%,100% { transform: translateY(0); opacity: .3; } 40% { transform: translateY(-4px); opacity: 1; } }
+
+    /* Sidebar quick nav for Notes & Quiz */
+    .side-nav { display: flex; flex-direction: column; gap: 4px; }
+    .side-nav-btn {
+      width: 100%; padding: 8px 10px; border-radius: 9px; cursor: pointer;
+      border: 1px solid transparent; background: transparent;
+      color: var(--muted); font-size: 13px; font-weight: 500;
+      display: flex; align-items: center; justify-content: space-between;
+      transition: background .14s, color .14s, border-color .14s;
+    }
+    .side-nav-btn:hover { background: var(--surface); color: #fff; border-color: var(--border); }
+    .side-badge {
+      font-size: 10.5px; font-weight: 600; padding: 1px 7px; border-radius: 999px;
+      background: rgba(94,234,212,.14); color: var(--mint);
+    }
+    .top-actions { display: flex; align-items: center; gap: 8px; }
+    .top-pill-btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 6px 11px; border-radius: 9px; font-size: 12.5px; font-weight: 500;
+      border: 1px solid var(--border); background: rgba(255,255,255,0.02); color: var(--text);
+      cursor: pointer; transition: background .15s, border-color .15s;
+    }
+    .top-pill-btn:hover { background: var(--surface); border-color: rgba(94,234,212,.45); }
+
     .toggle { display: inline-flex; align-items: center; gap: 4px; cursor: pointer; }
   </style>
 </head>
@@ -413,6 +468,16 @@
   <aside class="sidebar">
     <div class="brand"><span class="brand-dot"></span> CogniCore</div>
     <button class="new-chat-btn" type="button" onclick="newSession()">+ New chat</button>
+    <div class="side-nav">
+      <button class="side-nav-btn" type="button" onclick="openInspector('notes', 'kb-section')">
+        <span>&#x1F4DA; Notes &amp; PDFs</span>
+        <span class="side-badge" id="side-kb-count">0</span>
+      </button>
+      <button class="side-nav-btn" type="button" onclick="openInspector('notes', 'quiz-section')">
+        <span>&#x1F9E0; Study Quiz</span>
+        <span class="side-badge">MCQ</span>
+      </button>
+    </div>
     <div class="side-label">Recent</div>
     <div class="session-list" id="session-list"></div>
     <div class="local-card" onclick="openInspector('notes')" title="Open Inspector">
@@ -425,10 +490,14 @@
   <main class="main" id="main-col">
     <header class="topbar">
       <div class="chat-heading" id="chat-heading">New chat</div>
-      <button class="inspector-toggle" id="inspector-btn" type="button" onclick="toggleInspector()">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="15" y1="3" x2="15" y2="21"/></svg>
-        Inspector
-      </button>
+      <div class="top-actions">
+        <button class="top-pill-btn" type="button" onclick="openInspector('notes', 'kb-section')">Notes</button>
+        <button class="top-pill-btn" type="button" onclick="openInspector('notes', 'quiz-section')">Quiz</button>
+        <button class="inspector-toggle" id="inspector-btn" type="button" onclick="toggleInspector()">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="15" y1="3" x2="15" y2="21"/></svg>
+          Inspector
+        </button>
+      </div>
     </header>
 
     <div class="stage is-home" id="stage">
@@ -561,7 +630,7 @@
         <div id="bench-box" class="muted" style="font-size:12px;">Loading...</div>
         <div id="bench-charts" style="margin-top:10px;"></div>
       </div>
-      <div class="section">
+      <div class="section" id="quiz-section">
         <h3>Study Coach — PDF / Note Quiz</h3>
         <div style="display:flex;gap:6px;">
           <select id="quiz-file" class="btn-sm" style="flex:1;"></select>
@@ -569,7 +638,7 @@
         </div>
         <div id="quiz-box" class="muted" style="font-size:12px;margin-top:8px;">Pick a file to generate interactive MCQs.</div>
       </div>
-      <div class="section">
+      <div class="section" id="kb-section">
         <h3>Knowledge Base</h3>
         <div id="kb-box" class="muted" style="font-size:12px;">Loading...</div>
         <div class="form-col" style="margin-top:8px;">
@@ -654,11 +723,16 @@
       btn.classList.toggle('open', open);
     }
 
-    function openInspector(tabName) {
+    function openInspector(tabName, scrollId) {
       const dr = document.getElementById('inspector-drawer');
       if (!dr.classList.contains('open')) toggleInspector();
       const tb = document.querySelector(`.tab-btn[data-t="${tabName}"]`);
       if (tb) showTab(tabName, tb);
+      if (scrollId) {
+        setTimeout(() => {
+          document.getElementById(scrollId)?.scrollIntoView({behavior: 'smooth', block: 'start'});
+        }, 120);
+      }
     }
 
     function showTab(name, btn) {
@@ -762,6 +836,8 @@
         `<button type="button" class="quick-btn" onclick="usePrompt('/read ${esc(f)}')">${esc(f)}</button>`
       ).join(' ');
       document.getElementById('kb-box').innerHTML = `Files (${st.knowledge_chunks || 0} chunks): <div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:6px;">${files || 'none'}</div>`;
+      const skb = document.getElementById('side-kb-count');
+      if (skb) skb.textContent = String(st.knowledge_chunks || 0);
 
       // Sidebar sessions
       const sList = document.getElementById('session-list');
@@ -845,13 +921,16 @@
       box.appendChild(uDiv);
 
       const bDiv = document.createElement('div'); bDiv.className = 'msg bot';
+      const thinkHtml = `<div class="thinking-wrap"><span class="think-orb"></span><span class="think-label">Routing intent &amp; checking memory</span><span class="think-dots"><i></i><i></i><i></i></span></div>`;
       let cosTarget = bDiv, plainTarget = null, plainCol = null;
       if (compare) {
         const grid = document.createElement('div'); grid.className = 'compare-grid';
-        const c1 = document.createElement('div'); c1.className = 'cmp-col'; c1.innerHTML = '<div class="cmp-head">CogniCore</div><div class="t"></div>';
-        const c2 = document.createElement('div'); c2.className = 'cmp-col plain'; c2.innerHTML = '<div class="cmp-head">Plain Ollama</div><div class="t"></div>';
+        const c1 = document.createElement('div'); c1.className = 'cmp-col'; c1.innerHTML = `<div class="cmp-head">CogniCore</div><div class="t">${thinkHtml}</div>`;
+        const c2 = document.createElement('div'); c2.className = 'cmp-col plain'; c2.innerHTML = `<div class="cmp-head">Plain Ollama</div><div class="t">${thinkHtml}</div>`;
         grid.appendChild(c1); grid.appendChild(c2); bDiv.appendChild(grid);
         cosTarget = c1.querySelector('.t'); plainTarget = c2.querySelector('.t'); plainCol = c2;
+      } else {
+        bDiv.innerHTML = thinkHtml;
       }
       box.appendChild(bDiv);
       const stage = document.getElementById('stage');
@@ -872,7 +951,14 @@
         for (const p of parts) {
           if (!p.startsWith('data: ')) continue;
           const ev = JSON.parse(p.slice(6));
-          if (ev.type === 'token') {
+          if (ev.type === 'stage') {
+            const lbl = cosTarget.querySelector('.think-label');
+            if (lbl) {
+              lbl.textContent = ev.step === 'routing'
+                ? 'Routing intent & checking memory'
+                : deep ? 'Thinking & reviewing (Reflexion)' : 'Thinking with qwen3:1.7b';
+            }
+          } else if (ev.type === 'token') {
             full += ev.text;
             cosTarget.innerHTML = renderMarkdown(full);
             stage.scrollTop = stage.scrollHeight;
