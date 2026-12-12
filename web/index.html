@@ -447,6 +447,47 @@
       transition: background .14s, color .14s, border-color .14s;
     }
     .side-nav-btn:hover { background: var(--surface); color: #fff; border-color: rgba(255,255,255,.22); }
+    .side-nav-btn.active { background: var(--surface); color: #fff; border-color: rgba(94,234,212,.45); }
+    /* Full-page Notes & Quiz views */
+    .full-page {
+      width: min(820px, 100%); display: none; flex-direction: column; gap: 18px;
+      padding: 12px 0 40px;
+    }
+    .full-page.active { display: flex; }
+    .page-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; flex-wrap: wrap; border-bottom: 1px solid var(--border); padding-bottom: 14px; }
+    .page-head h1 { margin: 0; font-size: 24px; font-weight: 600; color: #f8fafc; letter-spacing: -0.02em; }
+    .page-head p { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
+    .page-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; padding: 16px 18px;
+    }
+    .notes-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
+    .note-tile {
+      background: var(--bg); border: 1px solid var(--border); border-radius: 11px;
+      padding: 12px 14px; display: flex; flex-direction: column; gap: 10px;
+    }
+    .note-tile strong { font-size: 13.5px; color: #f8fafc; }
+    .note-tile-actions { display: flex; gap: 6px; }
+    .quiz-setup { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .quiz-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; padding: 16px 18px; display: flex; flex-direction: column; gap: 10px;
+    }
+    .quiz-q { font-size: 15px; font-weight: 600; color: #f8fafc; }
+    .quiz-opt {
+      width: 100%; text-align: left; padding: 10px 14px; border-radius: 10px;
+      background: var(--bg); border: 1px solid var(--border-strong);
+      color: var(--text); font-size: 13.5px; cursor: pointer;
+      transition: background .12s, border-color .12s;
+    }
+    .quiz-opt:hover { background: var(--surface-2); border-color: rgba(255,255,255,.26); }
+    .quiz-opt.ok { border-color: var(--good); background: rgba(52,211,153,.12); color: #a7f3d0; }
+    .quiz-opt.bad { border-color: var(--bad); background: rgba(251,113,133,.12); color: #fecdd3; }
+    .quiz-score-bar {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 10px 14px; border-radius: 10px; background: rgba(94,234,212,.08);
+      border: 1px solid rgba(94,234,212,.25); font-size: 13px; color: var(--mint);
+    }
     .side-badge {
       font-size: 10.5px; font-weight: 600; padding: 1px 7px; border-radius: 999px;
       background: rgba(94,234,212,.14); color: var(--mint);
@@ -471,11 +512,11 @@
     <div class="side-label">Recent</div>
     <div class="session-list" id="session-list" style="flex:0 1 auto;max-height:42%;"></div>
     <div class="side-nav">
-      <button class="side-nav-btn" type="button" onclick="openInspector('notes', 'kb-section')">
+      <button class="side-nav-btn" id="nav-notes" type="button" onclick="openPage('notes')">
         <span>My notes</span>
         <span class="side-badge" id="side-kb-count">0</span>
       </button>
-      <button class="side-nav-btn" type="button" onclick="openInspector('notes', 'quiz-section')">
+      <button class="side-nav-btn" id="nav-quiz" type="button" onclick="openPage('quiz')">
         <span>Study quiz</span>
       </button>
     </div>
@@ -523,6 +564,55 @@
 
       <!-- Active Chat Messages -->
       <div class="messages" id="messages"></div>
+
+      <!-- Dedicated Full-Page: My notes -->
+      <div class="full-page" id="page-notes">
+        <div class="page-head">
+          <div>
+            <h1>My notes</h1>
+            <p id="notes-page-sub">Uploaded documents indexed for Hybrid RAG (BM25 + Dense RRF)</p>
+          </div>
+          <label class="send-btn" style="width:auto;padding:0 16px;font-size:13px;cursor:pointer;">
+            + Upload PDF / Note<input type="file" accept=".txt,.md,.pdf" style="display:none;" onchange="uploadKnowledgeFile(event)" />
+          </label>
+        </div>
+        <div class="page-card">
+          <h3 style="margin:0 0 12px;font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--mint);">Indexed Files</h3>
+          <div class="notes-grid" id="notes-page-grid"><div class="muted">Loading files…</div></div>
+        </div>
+        <div class="page-card">
+          <h3 style="margin:0 0 10px;font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--mint);">Create a New Note</h3>
+          <div class="form-col" style="gap:8px;">
+            <input id="kb-page-name" placeholder="Note name (e.g. dbms, operating_systems)" />
+            <textarea id="kb-page-content" rows="5" placeholder="Paste study notes here (one clear fact or concept per line)…"></textarea>
+            <div><button type="button" class="send-btn" style="width:auto;padding:0 18px;font-size:13px;" onclick="saveNoteFromPage()">Save &amp; Index Note</button></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Dedicated Full-Page: Study quiz -->
+      <div class="full-page" id="page-quiz">
+        <div class="page-head">
+          <div>
+            <h1>Study quiz</h1>
+            <p>Generate interactive MCQs from your notes. Wrong answers are saved to memory for review.</p>
+          </div>
+        </div>
+        <div class="page-card">
+          <div class="quiz-setup">
+            <select id="quiz-page-file" class="btn-sm" style="flex:1;min-width:180px;height:38px;font-size:13px;"></select>
+            <select id="quiz-page-count" class="btn-sm" style="height:38px;font-size:13px;">
+              <option value="3" selected>3 questions</option>
+              <option value="5">5 questions</option>
+            </select>
+            <button type="button" class="send-btn" id="quiz-page-btn" style="width:auto;padding:0 20px;height:38px;font-size:13px;" onclick="startQuizPage()">Start quiz</button>
+          </div>
+        </div>
+        <div id="quiz-page-score"></div>
+        <div id="quiz-page-box" style="display:flex;flex-direction:column;gap:12px;">
+          <div class="page-card muted" style="font-size:13.5px;text-align:center;padding:34px 20px;">Choose a note or PDF above and click <strong>Start quiz</strong> to test yourself.</div>
+        </div>
+      </div>
     </div>
 
     <!-- Bottom Docked Composer (shown once chatting) -->
@@ -695,6 +785,35 @@
     // Place composer inside centered home initially
     document.getElementById('home-composer-slot').appendChild(document.getElementById('composer-unit'));
 
+    let currentPage = 'chat';
+    let quizCorrectCount = 0, quizAnsweredCount = 0, quizTotalCount = 0;
+
+    function openPage(page) {
+      currentPage = page;
+      const stage = document.getElementById('stage');
+      const main = document.getElementById('main-col');
+      const heading = document.getElementById('chat-heading');
+      document.getElementById('nav-notes')?.classList.toggle('active', page === 'notes');
+      document.getElementById('nav-quiz')?.classList.toggle('active', page === 'quiz');
+      document.getElementById('page-notes')?.classList.toggle('active', page === 'notes');
+      document.getElementById('page-quiz')?.classList.toggle('active', page === 'quiz');
+      const homeHero = document.querySelector('.home-hero');
+      const messages = document.getElementById('messages');
+
+      if (page === 'chat') {
+        if (homeHero) homeHero.style.display = '';
+        if (messages) messages.style.display = '';
+        setChatMode(isChatting);
+      } else {
+        stage.classList.remove('is-home');
+        main.classList.remove('chatting');
+        if (homeHero) homeHero.style.display = 'none';
+        if (messages) messages.style.display = 'none';
+        heading.textContent = page === 'notes' ? 'My notes' : 'Study quiz';
+        stage.scrollTop = 0;
+      }
+    }
+
     function setChatMode(active) {
       isChatting = active;
       const stage = document.getElementById('stage');
@@ -856,10 +975,27 @@
       document.getElementById('bench-box').innerHTML = bHtml || '<span class="muted">No results saved yet.</span>';
 
       const qSel = document.getElementById('quiz-file');
-      if (qSel) {
-        const cur = qSel.value;
-        const flist = st.knowledge_files || [];
-        qSel.innerHTML = flist.length ? flist.map(f => `<option value="${esc(f)}" ${f===cur?'selected':''}>${esc(f)}</option>`).join('') : '<option value="">No files</option>';
+      const qpSel = document.getElementById('quiz-page-file');
+      const flist = st.knowledge_files || [];
+      [qSel, qpSel].forEach(el => {
+        if (!el) return;
+        const cur = el.value;
+        el.innerHTML = flist.length ? flist.map(f => `<option value="${esc(f)}" ${f===cur?'selected':''}>${esc(f)}</option>`).join('') : '<option value="">No files</option>';
+      });
+
+      const nGrid = document.getElementById('notes-page-grid');
+      const nSub = document.getElementById('notes-page-sub');
+      if (nSub) nSub.textContent = `${flist.length} file(s) · ${st.knowledge_chunks || 0} indexed chunks for Hybrid RAG (BM25 + Dense RRF)`;
+      if (nGrid) {
+        nGrid.innerHTML = flist.length
+          ? flist.map(f => `<div class="note-tile">
+              <strong>${esc(f)}</strong>
+              <div class="note-tile-actions">
+                <button type="button" class="btn-sm" onclick="openPage('chat');usePrompt('/read ${esc(f)}')">Summarize</button>
+                <button type="button" class="btn-sm" style="border-color:rgba(94,234,212,.4);color:var(--mint);" onclick="launchQuizFor('${esc(f)}')">Quiz me</button>
+              </div>
+            </div>`).join('')
+          : '<div class="muted">No files indexed yet. Upload a .pdf, .md, or .txt note above.</div>';
       }
       renderBenchCharts(st);
       renderMemoryGraph(st);
@@ -1030,7 +1166,8 @@
       const box = document.getElementById('messages');
       box.innerHTML = '';
       if (d.messages && d.messages.length) {
-        setChatMode(true);
+        isChatting = true;
+        openPage('chat');
         document.getElementById('chat-heading').textContent = title || 'Chat';
         d.messages.forEach(m => {
           const dv = document.createElement('div');
@@ -1039,7 +1176,8 @@
           box.appendChild(dv);
         });
       } else {
-        setChatMode(false);
+        isChatting = false;
+        openPage('chat');
       }
       loadStatus();
     }
@@ -1050,7 +1188,8 @@
       currentSessionId = res.session_id;
       localStorage.setItem('cos_session_id', currentSessionId);
       document.getElementById('messages').innerHTML = '';
-      setChatMode(false);
+      isChatting = false;
+      openPage('chat');
       renderState(res.state);
     }
 
@@ -1078,6 +1217,72 @@
       const res = await r.json();
       if (res.state) { document.getElementById('kb-name').value = ''; document.getElementById('kb-content').value = ''; renderState(res.state); }
       else alert(res.error || 'Failed');
+    }
+    async function saveNoteFromPage() {
+      const name = document.getElementById('kb-page-name').value.trim();
+      const content = document.getElementById('kb-page-content').value.trim();
+      if (!name || !content) return;
+      const r = await fetch('/api/knowledge', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({name, content})});
+      const res = await r.json();
+      if (res.state) { document.getElementById('kb-page-name').value = ''; document.getElementById('kb-page-content').value = ''; renderState(res.state); }
+      else alert(res.error || 'Failed');
+    }
+    function launchQuizFor(fname) {
+      openPage('quiz');
+      const sel = document.getElementById('quiz-page-file');
+      if (sel) sel.value = fname;
+      startQuizPage();
+    }
+    async function startQuizPage() {
+      const fn = document.getElementById('quiz-page-file')?.value;
+      const count = parseInt(document.getElementById('quiz-page-count')?.value || '3', 10);
+      const box = document.getElementById('quiz-page-box');
+      const score = document.getElementById('quiz-page-score');
+      const btn = document.getElementById('quiz-page-btn');
+      if (!fn || !box) return;
+      btn.disabled = true; btn.textContent = 'Generating…';
+      quizCorrectCount = 0; quizAnsweredCount = 0; quizTotalCount = 0;
+      if (score) score.innerHTML = '';
+      box.innerHTML = `<div class="page-card"><div class="thinking-wrap"><span class="think-orb"></span><span class="think-label">Generating ${count} quiz questions from ${esc(fn)}</span><span class="think-dots"><i></i><i></i><i></i></span></div></div>`;
+      try {
+        const res = await (await fetch('/api/quiz', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({filename:fn,count})})).json();
+        const qs = res.questions || [];
+        quizTotalCount = qs.length;
+        if (!qs.length) {
+          box.innerHTML = '<div class="page-card muted">Could not generate questions from this file.</div>';
+        } else {
+          if (score) score.innerHTML = `<div class="quiz-score-bar"><span>Quiz from <strong>${esc(fn)}</strong></span><strong id="quiz-score-txt">Score: 0 / ${qs.length}</strong></div>`;
+          box.innerHTML = qs.map((q, qi) => `<div class="quiz-card" data-done="0">
+            <div class="quiz-q">Q${qi+1}. ${esc(q.q)}</div>
+            <div style="display:flex;flex-direction:column;gap:7px;">
+              ${q.options.map((opt, oi) => `<button type="button" class="quiz-opt" onclick="answerQuizPage(this, ${oi===q.answer}, ${JSON.stringify(fn)}, ${JSON.stringify(q.q)}, ${JSON.stringify(q.explanation||'')})">${esc(opt)}</button>`).join('')}
+            </div>
+            <div class="q-res muted" style="font-size:12.5px;"></div>
+          </div>`).join('');
+        }
+      } catch (_) {
+        box.innerHTML = '<div class="page-card muted">Quiz generation failed. Is Ollama running?</div>';
+      }
+      btn.disabled = false; btn.textContent = 'Start quiz';
+    }
+    async function answerQuizPage(btn, correct, fname, topic, expl) {
+      const card = btn.closest('.quiz-card');
+      if (!card || card.dataset.done === '1') return;
+      card.dataset.done = '1';
+      quizAnsweredCount++;
+      const el = card.querySelector('.q-res');
+      if (correct) {
+        quizCorrectCount++;
+        btn.classList.add('ok');
+        if (el) el.innerHTML = `<span style="color:var(--good);font-weight:600;">Correct!</span> ${esc(expl)}`;
+      } else {
+        btn.classList.add('bad');
+        if (el) el.innerHTML = `<span style="color:var(--bad);font-weight:600;">Saved as weak topic for review.</span> ${esc(expl)}`;
+        const j = await (await fetch('/api/quiz/record', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({filename:fname,topic,correct:false})})).json();
+        if (j.state) renderState(j.state);
+      }
+      const stxt = document.getElementById('quiz-score-txt');
+      if (stxt) stxt.textContent = `Score: ${quizCorrectCount} / ${quizTotalCount} (${quizAnsweredCount} answered)`;
     }
     async function uploadKnowledgeFile(ev) {
       const file = ev.target.files?.[0]; if (!file) return;
@@ -1314,6 +1519,8 @@
     loadStatus().then(() => {
       const tp = new URLSearchParams(window.location.search).get('tab');
       if (tp === 'voice') openVoiceMode();
+      else if (tp === 'page-notes') openPage('notes');
+      else if (tp === 'page-quiz') openPage('quiz');
       else if (tp && ['why','flow','graph','memory','notes'].includes(tp)) openInspector(tp);
     });
   </script>
