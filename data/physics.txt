@@ -1,0 +1,9 @@
+Newton's first law: an object stays at rest or in motion unless acted on by a force.
+Newton's second law: force equals mass times acceleration (F = ma).
+Newton's third law: for every action there is an equal and opposite reaction.
+Gravity is the force of attraction between masses.
+Kinetic energy is the energy of motion: KE = 0.5 * mass * velocity squared.
+Potential energy is stored energy based on position: PE = mass * gravity * height.
+Velocity is speed with direction. Acceleration is the rate of change of velocity.
+Momentum is mass times velocity and is conserved in closed systems.
+The law of conservation of energy states that energy cannot be created or destroyed, only transformed from one form to another.

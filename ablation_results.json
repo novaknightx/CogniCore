@@ -1,0 +1,37 @@
+[
+  {
+    "config": "Plain LLM",
+    "hits": 5,
+    "total": 8,
+    "pct": 62.5,
+    "avg_time": 4.43
+  },
+  {
+    "config": "+ Semantic Memory",
+    "hits": 7,
+    "total": 8,
+    "pct": 87.5,
+    "avg_time": 7.84
+  },
+  {
+    "config": "+ Hybrid Knowledge",
+    "hits": 7,
+    "total": 8,
+    "pct": 87.5,
+    "avg_time": 10.0
+  },
+  {
+    "config": "+ Feedback Lessons",
+    "hits": 7,
+    "total": 8,
+    "pct": 87.5,
+    "avg_time": 10.48
+  },
+  {
+    "config": "+ Reflexion (/deep)",
+    "hits": 7,
+    "total": 8,
+    "pct": 87.5,
+    "avg_time": 11.98
+  }
+]

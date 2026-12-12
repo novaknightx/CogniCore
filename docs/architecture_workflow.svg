@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 780" width="1400" height="780" font-family="Segoe UI, Inter, Arial, sans-serif">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b1020"/>
+      <stop offset="100%" stop-color="#151f3d"/>
+    </linearGradient>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8"/>
+    </marker>
+    <marker id="arrowGreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#34d399"/>
+    </marker>
+    <marker id="arrowAmber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#fbbf24"/>
+    </marker>
+  </defs>
+
+  <rect width="1400" height="780" fill="url(#bg)"/>
+
+  <!-- Title -->
+  <text x="700" y="52" text-anchor="middle" fill="#f8fafc" font-size="28" font-weight="700">CogniCore — Modular Adaptive Architecture &amp; Workflow</text>
+  <text x="700" y="82" text-anchor="middle" fill="#94a3b8" font-size="15">100% Local Execution · Ollama (qwen3:1.7b + nomic-embed-text) · SQLite + Custom BM25</text>
+
+  <!-- Step 1: User Input -->
+  <rect x="45" y="210" width="175" height="105" rx="14" fill="#1e293b" stroke="#6366f1" stroke-width="2.5"/>
+  <text x="132" y="245" text-anchor="middle" fill="#a5b4fc" font-size="13" font-weight="700">1. USER INPUT</text>
+  <text x="132" y="270" text-anchor="middle" fill="#f8fafc" font-size="14">Query / Statement</text>
+  <text x="132" y="294" text-anchor="middle" fill="#94a3b8" font-size="12">CLI or Web UI (/deep)</text>
+
+  <!-- Learner Observe (Top branch) -->
+  <rect x="275" y="115" width="235" height="80" rx="12" fill="#132a2e" stroke="#34d399" stroke-width="2"/>
+  <text x="392" y="144" text-anchor="middle" fill="#6ee7b7" font-size="13" font-weight="700">PASSIVE LEARNER</text>
+  <text x="392" y="166" text-anchor="middle" fill="#e2e8f0" font-size="12.5">Extracts name, goal, style &amp; facts</text>
+  <text x="392" y="183" text-anchor="middle" fill="#94a3b8" font-size="11">cos/learning.py</text>
+
+  <!-- Step 2: Semantic Controller -->
+  <rect x="275" y="220" width="235" height="115" rx="14" fill="#1e293b" stroke="#38bdf8" stroke-width="2.5"/>
+  <text x="392" y="250" text-anchor="middle" fill="#7dd3fc" font-size="13" font-weight="700">2. SEMANTIC ROUTER</text>
+  <text x="392" y="274" text-anchor="middle" fill="#f8fafc" font-size="13.5">Embedding Intent Classifier</text>
+  <text x="392" y="296" text-anchor="middle" fill="#cbd5e1" font-size="12">greeting | chat | answer | plan</text>
+  <text x="392" y="317" text-anchor="middle" fill="#94a3b8" font-size="11">nomic-embed-text + regex fallback</text>
+
+  <!-- Fast Path (Bottom Left) -->
+  <rect x="275" y="390" width="235" height="88" rx="12" fill="#1e293b" stroke="#64748b" stroke-width="2"/>
+  <text x="392" y="420" text-anchor="middle" fill="#cbd5e1" font-size="13" font-weight="700">ZERO-LLM FAST PATH</text>
+  <text x="392" y="443" text-anchor="middle" fill="#f8fafc" font-size="12.5">Greetings &amp; Self-Lookup</text>
+  <text x="392" y="463" text-anchor="middle" fill="#94a3b8" font-size="11">0.0s · Direct from Profile/Memory</text>
+
+  <!-- Step 3A: Memory -->
+  <rect x="575" y="140" width="250" height="110" rx="14" fill="#1e293b" stroke="#a855f7" stroke-width="2.5"/>
+  <text x="700" y="170" text-anchor="middle" fill="#d8b4fe" font-size="13" font-weight="700">3A. SEMANTIC MEMORY</text>
+  <text x="700" y="194" text-anchor="middle" fill="#f8fafc" font-size="13">SQLite + Cosine Similarity</text>
+  <text x="700" y="216" text-anchor="middle" fill="#cbd5e1" font-size="12">Facts · Feedback Lessons · Episodes</text>
+  <text x="700" y="235" text-anchor="middle" fill="#94a3b8" font-size="11">Ranked by meaning × importance × recency</text>
+
+  <!-- Step 3B: Knowledge -->
+  <rect x="575" y="280" width="250" height="105" rx="14" fill="#1e293b" stroke="#22d3ee" stroke-width="2.5"/>
+  <text x="700" y="310" text-anchor="middle" fill="#67e8f9" font-size="13" font-weight="700">3B. KNOWLEDGE BASE</text>
+  <text x="700" y="334" text-anchor="middle" fill="#f8fafc" font-size="13">Custom BM25 Retriever</text>
+  <text x="700" y="356" text-anchor="middle" fill="#cbd5e1" font-size="12">Local domain notes (data/*.txt, *.md)</text>
+  <text x="700" y="373" text-anchor="middle" fill="#94a3b8" font-size="11">Relevance-gated chunk scoring</text>
+
+  <!-- Step 4: Brain -->
+  <rect x="890" y="200" width="235" height="130" rx="14" fill="#1e293b" stroke="#6366f1" stroke-width="2.5"/>
+  <text x="1007" y="230" text-anchor="middle" fill="#a5b4fc" font-size="13" font-weight="700">4. BRAIN &amp; LOCAL LLM</text>
+  <text x="1007" y="255" text-anchor="middle" fill="#f8fafc" font-size="13.5">Prompt Builder + Streaming</text>
+  <text x="1007" y="278" text-anchor="middle" fill="#cbd5e1" font-size="12">Ollama: qwen3:1.7b (1 LLM call)</text>
+  <text x="1007" y="300" text-anchor="middle" fill="#94a3b8" font-size="11">Profile + Facts + Lessons + Notes</text>
+  <text x="1007" y="317" text-anchor="middle" fill="#94a3b8" font-size="11">Style adaptation (concise / detailed)</text>
+
+  <!-- Deep Mode: Reflexion -->
+  <rect x="890" y="385" width="235" height="95" rx="12" fill="#2b2113" stroke="#fbbf24" stroke-width="2"/>
+  <text x="1007" y="415" text-anchor="middle" fill="#fde68a" font-size="13" font-weight="700">DEEP MODE (REFLEXION)</text>
+  <text x="1007" y="438" text-anchor="middle" fill="#f8fafc" font-size="12.5">Draft → Self-Review → Revise</text>
+  <text x="1007" y="460" text-anchor="middle" fill="#cbd5e1" font-size="11">Optional /deep toggle for complex queries</text>
+
+  <!-- Step 5: Response & /why -->
+  <rect x="1180" y="200" width="175" height="130" rx="14" fill="#1e293b" stroke="#34d399" stroke-width="2.5"/>
+  <text x="1267" y="232" text-anchor="middle" fill="#6ee7b7" font-size="13" font-weight="700">5. OUTPUT + /why</text>
+  <text x="1267" y="257" text-anchor="middle" fill="#f8fafc" font-size="13.5">Streamed Answer</text>
+  <text x="1267" y="280" text-anchor="middle" fill="#cbd5e1" font-size="12">Full Traceability:</text>
+  <text x="1267" y="299" text-anchor="middle" fill="#94a3b8" font-size="11">Router conf · Facts</text>
+  <text x="1267" y="315" text-anchor="middle" fill="#94a3b8" font-size="11">Lessons · BM25 notes</text>
+
+  <!-- Step 6: Feedback Learning Loop (Bottom Banner) -->
+  <rect x="575" y="555" width="780" height="110" rx="14" fill="#132a2e" stroke="#34d399" stroke-width="2.5"/>
+  <text x="965" y="588" text-anchor="middle" fill="#6ee7b7" font-size="14" font-weight="700">6. CONTINUOUS LEARNING LOOP (NO MODEL RETRAINING)</text>
+  <text x="965" y="614" text-anchor="middle" fill="#f8fafc" font-size="13.5">User Feedback:  👍 Good → Boost episode importance (0.9) for future reuse</text>
+  <text x="965" y="639" text-anchor="middle" fill="#f8fafc" font-size="13.5">👎 Bad + Reason → Demote bad episode (0.1) &amp; store durable Lesson in SQLite</text>
+
+  <!-- Arrows -->
+  <path d="M 220 262 L 272 262" stroke="#38bdf8" stroke-width="2.5" fill="none" marker-end="url(#arrow)"/>
+  <path d="M 132 210 L 132 155 L 272 155" stroke="#34d399" stroke-width="2" fill="none" marker-end="url(#arrowGreen)"/>
+  <path d="M 392 335 L 392 387" stroke="#38bdf8" stroke-width="2" stroke-dasharray="5,4" fill="none" marker-end="url(#arrow)"/>
+  <path d="M 510 245 L 572 195" stroke="#38bdf8" stroke-width="2.5" fill="none" marker-end="url(#arrow)"/>
+  <path d="M 510 290 L 572 330" stroke="#38bdf8" stroke-width="2.5" fill="none" marker-end="url(#arrow)"/>
+  <path d="M 825 195 L 887 240" stroke="#38bdf8" stroke-width="2.5" fill="none" marker-end="url(#arrow)"/>
+  <path d="M 825 330 L 887 285" stroke="#38bdf8" stroke-width="2.5" fill="none" marker-end="url(#arrow)"/>
+  <path d="M 1007 330 L 1007 382" stroke="#fbbf24" stroke-width="2" stroke-dasharray="5,4" fill="none" marker-end="url(#arrowAmber)"/>
+  <path d="M 1125 265 L 1177 265" stroke="#38bdf8" stroke-width="2.5" fill="none" marker-end="url(#arrow)"/>
+  <path d="M 1267 330 L 1267 552" stroke="#34d399" stroke-width="2.5" fill="none" marker-end="url(#arrowGreen)"/>
+  <path d="M 575 610 L 540 610 L 540 165 L 572 165" stroke="#34d399" stroke-width="2.5" fill="none" marker-end="url(#arrowGreen)"/>
+  <path d="M 510 140 L 572 140" stroke="#34d399" stroke-width="2" fill="none" marker-end="url(#arrowGreen)"/>
+
+  <!-- Footer stats pill -->
+  <rect x="45" y="705" width="1310" height="44" rx="10" fill="#121931" stroke="#26335c" stroke-width="1.5"/>
+  <text x="700" y="732" text-anchor="middle" fill="#cbd5e1" font-size="13.5">Verified Results (qwen3:1.7b):   Personal Recall 4/4 vs 0/4   |   Quality Score 89/100 vs 84/100   |   Learning +1/5 improved, 0 regressed   |   Latency ~5s</text>
+</svg>

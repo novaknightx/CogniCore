@@ -1,0 +1,1293 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CogniCore — Local Personal AI</title>
+  <style>
+    :root {
+      --bg: #070b16;
+      --panel: #0f1629;
+      --panel-2: #161f38;
+      --border: #253256;
+      --text: #eef2ff;
+      --muted: #93a4cc;
+      --accent: #6366f1;
+      --accent-2: #22d3ee;
+      --good: #10b981;
+      --bad: #f43f5e;
+      --warn: #f59e0b;
+    }
+    * { box-sizing: border-box; }
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #263459; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #36497a; }
+    body {
+      margin: 0; font-family: Inter, Segoe UI, system-ui, sans-serif;
+      background: radial-gradient(circle at 12% 0%, #19244a, var(--bg) 52%);
+      color: var(--text); height: 100vh; display: flex; flex-direction: column; overflow: hidden;
+    }
+    header {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 10px 18px; border-bottom: 1px solid var(--border);
+      background: rgba(7, 11, 22, 0.9); backdrop-filter: blur(10px);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 15.5px; letter-spacing: -.01em; }
+    .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--good); box-shadow: 0 0 10px var(--good); }
+    .pills { display: flex; gap: 7px; flex-wrap: wrap; align-items: center; }
+    .pill {
+      font-size: 11.5px; padding: 4px 10px; border-radius: 999px;
+      background: var(--panel-2); border: 1px solid var(--border); color: var(--muted);
+    }
+    .pill strong { color: var(--text); }
+    .pipeline-strip {
+      display: flex; align-items: center; justify-content: center; gap: 6px; flex-wrap: wrap;
+      padding: 6px 14px; border-bottom: 1px solid var(--border); background: rgba(15,22,41,.75);
+      font-size: 11px; color: var(--muted);
+    }
+    .pipe-step {
+      padding: 2px 9px; border-radius: 999px; border: 1px solid var(--border);
+      background: rgba(22,31,56,.7); transition: all .25s;
+    }
+    .pipe-step.on { border-color: var(--accent-2); color: #cffafe; background: rgba(34,211,238,.14); box-shadow: 0 0 8px rgba(34,211,238,.2); }
+    .pipe-step.amber { border-color: var(--warn); color: #fef3c7; background: rgba(245,158,11,.14); }
+    .pipe-arrow { color: #475569; }
+    .layout {
+      flex: 1; display: grid; grid-template-columns: 1.48fr 1fr; gap: 12px;
+      padding: 12px; min-height: 0;
+    }
+    @media (max-width: 960px) {
+      body { height: auto; overflow-y: auto; }
+      .layout { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: 14px; display: flex; flex-direction: column; min-height: 0;
+      box-shadow: 0 10px 30px rgba(0,0,0,.22);
+    }
+    .card-head {
+      padding: 10px 14px; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    }
+    .card-head h2 { margin: 0; font-size: 13.5px; letter-spacing: .02em; color: var(--text); }
+    .quick-bar {
+      padding: 7px 12px; border-bottom: 1px solid var(--border);
+      display: flex; gap: 6px; flex-wrap: wrap; background: rgba(22,31,56,.45);
+    }
+    .quick-btn {
+      font-size: 11px; padding: 4px 10px; border-radius: 999px; cursor: pointer;
+      border: 1px solid var(--border); background: var(--panel-2); color: var(--muted); transition: all .15s;
+    }
+    .quick-btn:hover { color: var(--text); border-color: var(--accent); background: rgba(99,102,241,.14); }
+    #messages {
+      flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 12px;
+    }
+    .msg { max-width: 90%; padding: 11px 14px; border-radius: 13px; line-height: 1.56; font-size: 13.8px; }
+    .msg.user {
+      align-self: flex-end; background: linear-gradient(135deg, #6366f1, #4338ca);
+      color: #fff; white-space: pre-wrap; box-shadow: 0 4px 14px rgba(79,70,229,.3);
+    }
+    .msg.bot {
+      align-self: flex-start; background: var(--panel-2); border: 1px solid var(--border);
+      box-shadow: 0 4px 16px rgba(0,0,0,.18);
+    }
+    .msg.bot p { margin: 0 0 8px; }
+    .msg.bot p:last-child { margin-bottom: 0; }
+    .msg.bot h3, .msg.bot h4 { margin: 10px 0 6px; font-size: 14px; color: #c7d2fe; }
+    .msg.bot h3:first-child, .msg.bot h4:first-child { margin-top: 0; }
+    .msg.bot ul, .msg.bot ol { margin: 4px 0 9px; padding-left: 20px; }
+    .msg.bot li { margin: 3px 0; }
+    .msg.bot blockquote {
+      margin: 8px 0; padding: 8px 12px; border-left: 3px solid var(--accent-2);
+      background: rgba(34,211,238,.08); border-radius: 0 8px 8px 0; color: #dbeafe;
+    }
+    .msg.bot table { width: 100%; border-collapse: collapse; margin: 8px 0; font-size: 12.5px; }
+    .msg.bot th, .msg.bot td { border: 1px solid var(--border); padding: 6px 8px; text-align: left; }
+    .msg.bot th { background: rgba(99,102,241,.16); color: #e0e7ff; }
+    .msg.bot code { background: rgba(7,11,22,.82); padding: 1px 5px; border-radius: 5px; font-family: Consolas, monospace; font-size: 12.3px; color: var(--accent-2); }
+    .code-wrap { position: relative; margin: 8px 0; }
+    .code-wrap pre { background: #070b15; padding: 10px 12px; border-radius: 9px; overflow-x: auto; border: 1px solid var(--border); margin: 0; }
+    .copy-btn {
+      position: absolute; top: 6px; right: 6px; font-size: 11px; padding: 3px 8px;
+      border-radius: 6px; border: 1px solid var(--border); background: var(--panel-2); color: var(--muted); cursor: pointer;
+    }
+    .copy-btn:hover { color: #fff; border-color: var(--accent); }
+    .ctx-strip {
+      display: flex; flex-wrap: wrap; gap: 5px; margin-top: 9px; padding-top: 8px;
+      border-top: 1px dashed rgba(148,163,199,.22); align-items: center;
+    }
+    .ctx-badge {
+      font-size: 10.8px; padding: 2px 8px; border-radius: 999px;
+      border: 1px solid var(--border); background: rgba(7,11,22,.65); color: var(--muted);
+    }
+    .ctx-badge.route { border-color: rgba(99,102,241,.5); color: #c7d2fe; }
+    .ctx-badge.learn { border-color: rgba(16,185,129,.55); background: rgba(16,185,129,.12); color: #6ee7b7; }
+    .ctx-badge.mem { border-color: rgba(168,85,247,.5); color: #e9d5ff; }
+    .ctx-badge.kb { border-color: rgba(34,211,238,.5); color: #a5f3fc; cursor: pointer; }
+    .ctx-badge.deep { border-color: rgba(245,158,11,.55); color: #fde68a; }
+    .ctx-toggle {
+      font-size: 11px; color: var(--accent-2); background: transparent; border: none;
+      cursor: pointer; padding: 2px 4px; text-decoration: underline;
+    }
+    .ctx-drawer {
+      margin-top: 8px; padding: 9px 11px; border-radius: 9px; font-size: 12px;
+      background: rgba(7,11,22,.78); border: 1px solid var(--border); display: none;
+    }
+    .ctx-drawer div { margin: 4px 0; }
+    .follow-ups { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .follow-chip {
+      font-size: 11px; padding: 4px 10px; border-radius: 999px; cursor: pointer;
+      border: 1px solid rgba(99,102,241,.38); background: rgba(99,102,241,.1); color: #c7d2fe;
+    }
+    .follow-chip:hover { background: rgba(99,102,241,.28); color: #fff; }
+    .thinking { color: var(--muted); font-size: 13px; display: inline-flex; align-items: center; gap: 7px; }
+    .pulse { width: 8px; height: 8px; border-radius: 50%; background: var(--accent-2); animation: pulse 1s infinite; }
+    @keyframes pulse { 0%, 100% { opacity: .3; } 50% { opacity: 1; } }
+    .compare-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; max-width: 100%; }
+    @media (max-width: 720px) { .compare-grid { grid-template-columns: 1fr; } }
+    .compare-col { background: var(--panel-2); border: 1px solid var(--border); border-radius: 12px; padding: 11px 13px; }
+    .compare-col.plain { border-color: #3b4259; opacity: 0.92; }
+    .compare-col.cos { border-color: var(--accent); }
+    .compare-tag { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; font-weight: 700; margin-bottom: 6px; color: var(--accent-2); }
+    .compare-col.plain .compare-tag { color: var(--muted); }
+    .meta-row { margin-top: 8px; display: flex; align-items: center; gap: 7px; flex-wrap: wrap; font-size: 11.5px; color: var(--muted); }
+    .fb-btn {
+      font-size: 11.5px; padding: 3px 9px; border-radius: 8px; cursor: pointer;
+      border: 1px solid var(--border); background: var(--panel); color: var(--text);
+    }
+    .fb-btn.good:hover { border-color: var(--good); color: var(--good); }
+    .fb-btn.bad:hover { border-color: var(--bad); color: var(--bad); }
+    .fb-done { color: var(--good); font-weight: 600; }
+    .fb-inline {
+      margin-top: 8px; padding: 9px; border-radius: 9px; border: 1px solid rgba(244,63,94,.4);
+      background: rgba(7,11,22,.72); display: flex; flex-direction: column; gap: 7px;
+    }
+    .fb-inline input {
+      width: 100%; padding: 7px 9px; border-radius: 7px; border: 1px solid var(--border);
+      background: var(--bg); color: var(--text); font-size: 12.5px;
+    }
+    .composer {
+      padding: 10px 12px; border-top: 1px solid var(--border); display: flex; gap: 9px; align-items: center; flex-wrap: wrap;
+      background: rgba(7,11,22,.45);
+    }
+    .composer input[type="text"] {
+      flex: 1; min-width: 180px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--bg); color: var(--text); font-size: 13.8px; outline: none;
+    }
+    .composer input[type="text"]:focus { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(99,102,241,.2); }
+    .toggle { display: flex; align-items: center; gap: 5px; font-size: 12px; color: var(--muted); cursor: pointer; user-select: none; }
+    .btn-primary {
+      padding: 9px 16px; border-radius: 10px; border: none; cursor: pointer;
+      background: linear-gradient(135deg, var(--accent), #4f46e5); color: #fff; font-weight: 600;
+    }
+    .btn-primary:disabled { opacity: 0.5; cursor: wait; }
+    .tabs { display: flex; gap: 5px; flex-wrap: wrap; }
+    .tab-btn {
+      font-size: 11.5px; padding: 5px 10px; border-radius: 8px; cursor: pointer;
+      border: 1px solid var(--border); background: transparent; color: var(--muted);
+    }
+    .tab-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .inspector-body { flex: 1; overflow-y: auto; padding: 12px; font-size: 13px; }
+    .section { margin-bottom: 12px; background: var(--panel-2); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
+    .section h3 { margin: 0 0 6px; font-size: 11.5px; text-transform: uppercase; letter-spacing: .05em; color: var(--accent-2); }
+    .kv { display: flex; justify-content: space-between; padding: 4px 0; border-bottom: 1px dashed rgba(148,163,199,.15); gap: 8px; }
+    .kv:last-child { border-bottom: none; }
+    .conf-bar { height: 6px; border-radius: 999px; background: #0a0f1f; overflow: hidden; margin-top: 5px; }
+    .conf-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent-2)); transition: width .3s; }
+    ul.clean { margin: 4px 0 0; padding-left: 16px; }
+    ul.clean li { margin: 4px 0; color: var(--text); }
+    .mem-item { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; padding: 4px 0; border-bottom: 1px dashed rgba(148,163,199,.12); }
+    .mem-item:last-child { border-bottom: none; }
+    .del-btn { background: transparent; border: none; color: var(--muted); cursor: pointer; font-size: 14px; line-height: 1; padding: 0 4px; }
+    .del-btn:hover { color: var(--bad); }
+    .muted { color: var(--muted); }
+    .form-col { display: flex; flex-direction: column; gap: 8px; }
+    .form-col input, .form-col textarea {
+      width: 100%; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--bg); color: var(--text); font-size: 12.5px; font-family: inherit;
+    }
+    .btn-sm {
+      padding: 5px 10px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--panel); color: var(--text); cursor: pointer; font-size: 11.5px;
+    }
+    .btn-sm:hover { border-color: var(--accent); }
+    .btn-danger { border-color: rgba(244,63,94,.45); color: #fda4af; }
+    .flow-shell {
+      background: #05070c; border: 1px solid #1e263d; border-radius: 12px; padding: 12px;
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .flow-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .flow-title { font-size: 13px; font-weight: 700; color: #f8fafc; letter-spacing: .02em; }
+    .flow-svg { width: 100%; height: auto; display: block; border-radius: 10px; background: #05070c; }
+    .flow-col-box { fill: rgba(15, 20, 34, 0.45); stroke: #2b3550; stroke-width: 1.4; stroke-dasharray: 5 5; }
+    .flow-col-title { fill: #cbd5e1; font-size: 12px; font-weight: 700; text-anchor: middle; }
+    .flow-edge { fill: none; stroke: #2a344f; stroke-width: 1.4; stroke-dasharray: 4 4; transition: stroke .3s, opacity .3s; }
+    .flow-edge.active { stroke: #38bdf8; stroke-width: 2.1; opacity: 1; }
+    .flow-edge.active-green { stroke: #34d399; stroke-width: 2.1; opacity: 1; }
+    .flow-edge.active-amber { stroke: #fbbf24; stroke-width: 2.1; opacity: 1; }
+    .flow-node-circle { fill: #0c111e; stroke: #3a4668; stroke-width: 1.8; transition: all .3s; }
+    .flow-node.active .flow-node-circle { stroke: #38bdf8; fill: #0e1d36; filter: drop-shadow(0 0 8px rgba(56,189,248,.6)); }
+    .flow-node.active-green .flow-node-circle { stroke: #34d399; fill: #0c2622; filter: drop-shadow(0 0 8px rgba(52,211,153,.6)); }
+    .flow-node.active-amber .flow-node-circle { stroke: #fbbf24; fill: #241b0c; filter: drop-shadow(0 0 8px rgba(251,191,36,.6)); }
+    .flow-node-lbl { fill: #e2e8f0; font-size: 10.5px; font-weight: 600; text-anchor: middle; }
+    .flow-node-sub { fill: #7c8db5; font-size: 9px; text-anchor: middle; }
+    .flow-modal {
+      position: fixed; inset: 0; background: rgba(4,6,12,.88); backdrop-filter: blur(6px);
+      display: none; align-items: center; justify-content: center; z-index: 50; padding: 20px;
+    }
+    .flow-modal.open { display: flex; }
+    .flow-modal-card {
+      width: min(1150px, 96vw); background: #070a12; border: 1px solid #273252;
+      border-radius: 16px; padding: 18px; box-shadow: 0 24px 60px rgba(0,0,0,.7);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand"><span class="dot"></span> CogniCore <span class="muted" style="font-weight:400;font-size:12px;">Local Adaptive AI</span></div>
+    <div class="pills" id="status-pills">
+      <span class="pill">Loading status...</span>
+    </div>
+    <button class="btn-sm" onclick="openFlowModal()" style="border-color:rgba(56,189,248,.5);color:#7dd3fc;">Brain Flow &#x2197;</button>
+  </header>
+
+  <div class="pipeline-strip" id="pipe-strip">
+    <span class="pipe-step" data-pipe="observe">1. Learner</span><span class="pipe-arrow">&#x2192;</span>
+    <span class="pipe-step" data-pipe="router">2. Softmax Router</span><span class="pipe-arrow">&#x2192;</span>
+    <span class="pipe-step" data-pipe="context">3. Memory &amp; Hybrid RAG</span><span class="pipe-arrow">&#x2192;</span>
+    <span class="pipe-step" data-pipe="brain">4. Brain (qwen3:1.7b)</span><span class="pipe-arrow">&#x2192;</span>
+    <span class="pipe-step" data-pipe="reflect">5. Reflexion</span><span class="pipe-arrow">&#x2192;</span>
+    <span class="pipe-step" data-pipe="output">6. /why + Feedback</span>
+  </div>
+
+  <div class="layout">
+    <section class="card">
+      <div class="card-head">
+        <h2>Assistant</h2>
+        <div style="display:flex;gap:6px;align-items:center;">
+          <select id="session-select" class="btn-sm" style="max-width:170px;" onchange="switchSession(this.value)"></select>
+          <button class="btn-sm" title="Delete current thread" onclick="deleteCurrentSession()">&times;</button>
+          <button class="btn-sm" onclick="newSession()">+ New Chat</button>
+        </div>
+      </div>
+      <div class="quick-bar">
+        <button class="quick-btn" onclick="usePrompt('My name is Ravi. I am a final year student. My goal is to get a job using AI as a tool.')">Teach Profile</button>
+        <button class="quick-btn" onclick="usePrompt('What is my career goal?')">Recall Goal</button>
+        <button class="quick-btn" onclick="usePrompt('What is overfitting in machine learning?')">Ask ML (RAG)</button>
+        <button class="quick-btn" onclick="usePrompt('Give me a roadmap to learn AI')">Plan Roadmap</button>
+        <button class="quick-btn" onclick="usePrompt('Remember that I prefer concise Python code examples.')">Remember Rule</button>
+      </div>
+      <div id="messages">
+        <div class="msg bot">
+          <p>Hi! I'm <strong>CogniCore</strong> — your local personal AI assistant. Tell me your goals, upload notes or PDFs in <strong>Notes &amp; Bench</strong>, toggle <strong>Deep</strong> for Reflexion self-review, or enable <strong>Compare</strong> to test me side-by-side against Plain Ollama.</p>
+        </div>
+      </div>
+      <form class="composer" onsubmit="sendChat(event)">
+        <button class="btn-sm" id="mic-btn" type="button" title="Speak with microphone" onclick="toggleMic()">&#x1F3A4;</button>
+        <input id="chat-input" type="text" placeholder="Ask anything, share a goal, or type /read ai.txt ..." autocomplete="off" />
+        <label class="toggle" title="Speak replies aloud"><input type="checkbox" id="voice-toggle" /> Voice</label>
+        <label class="toggle" title="Draft + self-review + revise (Reflexion)"><input type="checkbox" id="deep-toggle" /> Deep</label>
+        <label class="toggle" title="Run Plain Ollama side-by-side"><input type="checkbox" id="compare-toggle" /> Compare</label>
+        <button class="btn-primary" id="send-btn" type="submit">Send</button>
+      </form>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>Cognitive Inspector</h2>
+        <div class="tabs">
+          <button class="tab-btn active" onclick="showTab('why', this)">/why</button>
+          <button class="tab-btn" onclick="showTab('flow', this)">Brain Flow</button>
+          <button class="tab-btn" onclick="showTab('graph', this)">Graph</button>
+          <button class="tab-btn" onclick="showTab('memory', this)">Memory</button>
+          <button class="tab-btn" onclick="showTab('notes', this)">Notes &amp; Bench</button>
+        </div>
+      </div>
+      <div class="inspector-body" id="tab-why">
+        <div class="section">
+          <h3>Last Reasoning Trace</h3>
+          <div id="why-box" class="muted">Send a message to inspect routing confidence, retrieved memories, Hybrid RAG notes, and latency.</div>
+        </div>
+      </div>
+      <div class="inspector-body" id="tab-flow" style="display:none;">
+        <div class="flow-shell">
+          <div class="flow-head">
+            <span class="flow-title">How CogniCore Works (Live Pipeline)</span>
+            <div style="display:flex;gap:6px;">
+              <button class="btn-sm" onclick="replayFlow()">Replay Flow</button>
+              <button class="btn-sm" onclick="openFlowModal()">Expand &#x2197;</button>
+            </div>
+          </div>
+          <div id="flow-inline-mount"></div>
+          <div id="flow-caption" class="muted" style="font-size:12px;">Send any query to watch signals flow through Ollama (<code>nomic-embed-text</code> &amp; <code>qwen3:1.7b</code>) and your cognitive modules.</div>
+        </div>
+      </div>
+      <div class="inspector-body" id="tab-graph" style="display:none;">
+        <div class="section">
+          <h3>Interactive Memory &amp; Knowledge Graph</h3>
+          <div id="mem-graph-wrap" style="background:#070b15;border:1px solid var(--border);border-radius:10px;padding:6px;"></div>
+          <div id="graph-detail" class="muted" style="font-size:12px;margin-top:8px;">Click any node to inspect stored profile, facts, insights, feedback rules, or knowledge files.</div>
+        </div>
+      </div>
+      <div class="inspector-body" id="tab-memory" style="display:none;">
+        <div class="section">
+          <h3>User Profile</h3>
+          <div id="profile-box" class="muted">Loading...</div>
+          <div class="form-col" style="margin-top:8px;">
+            <div style="display:flex;gap:6px;">
+              <input id="prof-name" placeholder="Name" />
+              <button class="btn-sm" onclick="saveProfile('name','prof-name')">Save</button>
+            </div>
+            <div style="display:flex;gap:6px;">
+              <input id="prof-goal" placeholder="Goal" />
+              <button class="btn-sm" onclick="saveProfile('goal','prof-goal')">Save</button>
+            </div>
+          </div>
+        </div>
+        <div class="section">
+          <h3>Synthesized User Insights</h3>
+          <div id="insights-box" class="muted">None yet.</div>
+        </div>
+        <div class="section">
+          <h3>Learned Lessons (from feedback)</h3>
+          <div id="lessons-box" class="muted">None yet.</div>
+        </div>
+        <div class="section">
+          <h3>Stored Facts</h3>
+          <div id="facts-box" class="muted">None yet.</div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+          <button class="btn-sm" onclick="consolidateNow()">Reflect &amp; Consolidate</button>
+          <a class="btn-sm" href="/api/export" download="cognitiveos_memory_backup.json" style="text-decoration:none;">Export Memory</a>
+          <label class="btn-sm" style="cursor:pointer;">Import Memory<input type="file" accept=".json" style="display:none;" onchange="importMemory(event)" /></label>
+          <button class="btn-sm btn-danger" onclick="forgetAll()">Wipe Learned Memory</button>
+        </div>
+      </div>
+      <div class="inspector-body" id="tab-notes" style="display:none;">
+        <div class="section">
+          <h3>Benchmark &amp; Eval Evidence</h3>
+          <div id="bench-box" class="muted">Run bench.py / eval.py / router_eval.py to populate.</div>
+          <div id="bench-charts" style="margin-top:10px;"></div>
+        </div>
+        <div class="section">
+          <h3>Study Coach — PDF / Note Quiz</h3>
+          <div style="display:flex;gap:6px;align-items:center;">
+            <select id="quiz-file" class="btn-sm" style="flex:1;"></select>
+            <button class="btn-sm" id="quiz-btn" onclick="startQuiz()" style="border-color:rgba(99,102,241,.6);color:#c7d2fe;">Generate Quiz</button>
+          </div>
+          <div id="quiz-box" class="muted" style="margin-top:8px;">Pick any note or uploaded PDF to generate an interactive quiz. Wrong answers are remembered for future review.</div>
+        </div>
+        <div class="section">
+          <h3>Knowledge Base (Hybrid BM25 + Dense)</h3>
+          <div id="kb-box" class="muted">Loading...</div>
+          <div class="form-col" style="margin-top:8px;">
+            <label class="btn-sm" style="cursor:pointer;text-align:center;border-color:rgba(34,211,238,.5);color:#67e8f9;">
+              Upload .pdf / .md / .txt Note
+              <input type="file" accept=".txt,.md,.pdf" style="display:none;" onchange="uploadKnowledgeFile(event)" />
+            </label>
+            <input id="kb-name" placeholder="Or type new note filename (e.g. dbms)" />
+            <textarea id="kb-content" rows="3" placeholder="Paste study notes (one fact per line)..."></textarea>
+            <button class="btn-sm" onclick="saveNote()">Save &amp; Index Note</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="flow-modal" id="flow-modal" onclick="if(event.target===this) closeFlowModal()">
+    <div class="flow-modal-card">
+      <div class="flow-head" style="margin-bottom:10px;">
+        <span class="flow-title" style="font-size:16px;">How CogniCore Works — Live Brain &amp; Ollama Workflow</span>
+        <div style="display:flex;gap:8px;">
+          <button class="btn-sm" onclick="replayFlow()">Replay Signal Flow</button>
+          <button class="btn-sm" onclick="closeFlowModal()">Close</button>
+        </div>
+      </div>
+      <div id="flow-modal-mount"></div>
+    </div>
+  </div>
+
+  <script>
+    let currentSessionId = localStorage.getItem('cos_session_id') || 'default';
+    let lastTrace = null;
+
+    function showTab(name, btn) {
+      for (const id of ['why', 'flow', 'graph', 'memory', 'notes']) {
+        const el = document.getElementById('tab-' + id);
+        if (el) el.style.display = id === name ? 'block' : 'none';
+      }
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+    function setPipeStage(activeList, isAmber) {
+      document.querySelectorAll('#pipe-strip .pipe-step').forEach(el => {
+        el.classList.remove('on', 'amber');
+        if (activeList.includes(el.dataset.pipe)) {
+          el.classList.add(isAmber && el.dataset.pipe === 'reflect' ? 'amber' : 'on');
+        }
+      });
+    }
+    function usePrompt(text) {
+      const inp = document.getElementById('chat-input');
+      if (text.startsWith('/deep ')) {
+        document.getElementById('deep-toggle').checked = true;
+        inp.value = text.slice(6);
+      } else {
+        inp.value = text;
+      }
+      inp.focus();
+    }
+    function runSuggestion(text) {
+      const inp = document.getElementById('chat-input');
+      if (text.startsWith('/deep ')) {
+        document.getElementById('deep-toggle').checked = true;
+        inp.value = text.slice(6);
+      } else {
+        inp.value = text;
+      }
+      document.querySelector('form.composer').requestSubmit();
+    }
+    function esc(s) {
+      return String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+    }
+    function copyCode(btn) {
+      const code = btn.parentElement.querySelector('code').innerText;
+      navigator.clipboard.writeText(code);
+      btn.textContent = 'Copied';
+      setTimeout(() => { btn.textContent = 'Copy'; }, 1200);
+    }
+    function fmtInline(s) {
+      return s
+        .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+        .replace(/\*([^*]+)\*/g, '<em>$1</em>')
+        .replace(/`([^`]+)`/g, '<code>$1</code>');
+    }
+    function renderMarkdown(raw) {
+      const safe = esc(raw || '');
+      const blocks = safe.split(/```([\s\S]*?)```/g);
+      let html = '';
+      for (let i = 0; i < blocks.length; i++) {
+        if (i % 2 === 1) {
+          const code = blocks[i].replace(/^\w+\n/, '');
+          html += `<div class="code-wrap"><button type="button" class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code>${code}</code></pre></div>`;
+          continue;
+        }
+        const lines = blocks[i].split('\n');
+        let inUl = false, inOl = false, tableRows = [];
+        const closeLists = () => {
+          if (inUl) { html += '</ul>'; inUl = false; }
+          if (inOl) { html += '</ol>'; inOl = false; }
+        };
+        const flushTable = () => {
+          if (!tableRows.length) return;
+          html += '<table><thead><tr>' + tableRows[0].map(c => `<th>${fmtInline(c)}</th>`).join('') + '</tr></thead><tbody>';
+          for (let r = 1; r < tableRows.length; r++) {
+            if (tableRows[r].every(c => /^[-:\s]+$/.test(c))) continue;
+            html += '<tr>' + tableRows[r].map(c => `<td>${fmtInline(c)}</td>`).join('') + '</tr>';
+          }
+          html += '</tbody></table>';
+          tableRows = [];
+        };
+        for (let line of lines) {
+          const trimmed = line.trim();
+          if (trimmed.startsWith('|') && trimmed.endsWith('|')) {
+            closeLists();
+            tableRows.push(trimmed.slice(1, -1).split('|').map(c => c.trim()));
+            continue;
+          }
+          flushTable();
+          if (!trimmed) { closeLists(); continue; }
+          const olMatch = trimmed.match(/^\d+\.\s+(.*)$/);
+          const ulMatch = trimmed.match(/^[-*]\s+(.*)$/);
+          const hMatch = trimmed.match(/^#{1,3}\s+(.*)$/);
+          const bqMatch = trimmed.match(/^&gt;\s+(.*)$/);
+          if (hMatch) {
+            closeLists();
+            html += `<h3>${fmtInline(hMatch[1])}</h3>`;
+          } else if (bqMatch) {
+            closeLists();
+            html += `<blockquote>${fmtInline(bqMatch[1])}</blockquote>`;
+          } else if (olMatch) {
+            if (inUl) { html += '</ul>'; inUl = false; }
+            if (!inOl) { html += '<ol>'; inOl = true; }
+            html += `<li>${fmtInline(olMatch[1])}</li>`;
+          } else if (ulMatch) {
+            if (inOl) { html += '</ol>'; inOl = false; }
+            if (!inUl) { html += '<ul>'; inUl = true; }
+            html += `<li>${fmtInline(ulMatch[1])}</li>`;
+          } else {
+            closeLists();
+            html += `<p>${fmtInline(trimmed)}</p>`;
+          }
+        }
+        flushTable();
+        closeLists();
+      }
+      return html || '<p></p>';
+    }
+    function renderList(items) {
+      if (!items || !items.length) return '<span class="muted">None</span>';
+      return '<ul class="clean">' + items.map(x => `<li>${esc(x)}</li>`).join('') + '</ul>';
+    }
+    function renderMemoryItems(items) {
+      if (!items || !items.length) return '<span class="muted">None</span>';
+      return items.map(it =>
+        `<div class="mem-item"><span>${esc(it.content)}</span><button class="del-btn" title="Delete memory" onclick="deleteMemory(${it.id})">&times;</button></div>`
+      ).join('');
+    }
+    function renderState(st) {
+      if (!st) return;
+      const c = st.counts || {};
+      document.getElementById('status-pills').innerHTML = `
+        <span class="pill">LLM: <strong>${esc(st.model)}</strong></span>
+        <span class="pill">Semantic: <strong>${st.semantic_memory ? 'ON' : 'OFF'}</strong></span>
+        <span class="pill">Facts: <strong>${c.fact || 0}</strong> · Lessons: <strong>${c.lesson || 0}</strong></span>
+        <span class="pill">KB Chunks: <strong>${st.knowledge_chunks || 0}</strong></span>`;
+      const prof = st.profile || {};
+      const pKeys = Object.keys(prof);
+      document.getElementById('profile-box').innerHTML = pKeys.length
+        ? pKeys.map(k => `<div class="kv"><span class="muted">${esc(k)}</span><span>${esc(prof[k])}</span></div>`).join('')
+        : '<span class="muted">No profile saved yet.</span>';
+      document.getElementById('insights-box').innerHTML = renderMemoryItems(st.insight_items);
+      document.getElementById('lessons-box').innerHTML = renderMemoryItems(st.lesson_items);
+      document.getElementById('facts-box').innerHTML = renderMemoryItems(st.fact_items);
+
+      const files = (st.knowledge_files || []).map(f =>
+        `<button type="button" class="quick-btn" title="Click to summarize ${esc(f)} with /read" onclick="runSuggestion('/read ${esc(f)}')">${esc(f)}</button>`
+      ).join(' ');
+      document.getElementById('kb-box').innerHTML = `Files (${st.knowledge_chunks} chunks): <div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:5px;">${files || '<span class="muted">none</span>'}</div>`;
+
+      const sel = document.getElementById('session-select');
+      if (sel) {
+        const sess = st.sessions || [];
+        let opts = sess.map(s => `<option value="${esc(s.id)}" ${s.id === currentSessionId ? 'selected' : ''}>${esc(s.title)}</option>`).join('');
+        if (!sess.some(s => s.id === currentSessionId)) {
+          opts = `<option value="${esc(currentSessionId)}" selected>Current Chat</option>` + opts;
+        }
+        sel.innerHTML = opts;
+      }
+
+      let bHtml = '';
+      if (st.bench && st.bench.recall) {
+        bHtml += `<div class="kv"><span class="muted">Recall (CogniCore vs Plain)</span><strong>${st.bench.recall.cognitiveos}/${st.bench.recall.total} vs ${st.bench.recall.plain}/${st.bench.recall.total}</strong></div>`;
+      }
+      if (st.eval && st.eval.quality) {
+        bHtml += `<div class="kv"><span class="muted">Quality Score (20 Qs)</span><strong>${st.eval.quality.cos}/${st.eval.quality.max} vs ${st.eval.quality.plain}/${st.eval.quality.max}</strong></div>`;
+      }
+      if (st.eval && st.eval.learning) {
+        bHtml += `<div class="kv"><span class="muted">Learning Experiment</span><strong>+${st.eval.learning.improved} improved, ${st.eval.learning.regressed} regressed</strong></div>`;
+      }
+      if (st.router_eval) {
+        bHtml += `<div class="kv"><span class="muted">Intent Router (Macro-F1)</span><strong>${st.router_eval.softmax_pct ?? st.router_eval.semantic_pct}% (${st.router_eval.softmax_macro_f1 ?? '-'} F1)</strong></div>`;
+      }
+      if (st.retrieval_eval && st.retrieval_eval.hybrid) {
+        bHtml += `<div class="kv"><span class="muted">Hybrid RAG Recall@3 / MRR</span><strong>${st.retrieval_eval.hybrid.recall_at_3} / ${st.retrieval_eval.hybrid.mrr}</strong></div>`;
+      }
+      if (st.learning_eval) {
+        bHtml += `<div class="kv"><span class="muted">Feedback Eval (20 Qs)</span><strong>${st.learning_eval.before}/${st.learning_eval.total} → ${st.learning_eval.after}/${st.learning_eval.total} (${st.learning_eval.fix_rate_pct}% fixed)</strong></div>`;
+      }
+      document.getElementById('bench-box').innerHTML = bHtml || '<span class="muted">No results saved yet.</span>';
+
+      const qSel = document.getElementById('quiz-file');
+      if (qSel) {
+        const cur = qSel.value;
+        const flist = st.knowledge_files || [];
+        qSel.innerHTML = flist.length
+          ? flist.map(f => `<option value="${esc(f)}" ${f === cur ? 'selected' : ''}>${esc(f)}</option>`).join('')
+          : '<option value="">No files in data/</option>';
+      }
+      renderBenchCharts(st);
+      renderMemoryGraph(st);
+    }
+    function renderWhy(t) {
+      if (!t) return;
+      const pct = Math.round((t.confidence ?? 1) * 100);
+      document.getElementById('why-box').innerHTML = `
+        <div class="kv"><span class="muted">Mode</span><strong>${esc(t.mode)}</strong></div>
+        <div class="kv"><span class="muted">Router</span><span>${esc(t.router || 'rule')} (${pct}%)</span></div>
+        <div class="conf-bar"><div class="conf-fill" style="width:${pct}%"></div></div>
+        <div class="kv" style="margin-top:6px;"><span class="muted">Reason</span><span>${esc(t.reason)}</span></div>
+        <div class="kv"><span class="muted">Timing / Calls</span><span>first ${t.first_token ?? 0}s · total ${t.total ?? 0}s · ${t.llm_calls ?? 0} call(s)</span></div>
+        <div style="margin-top:8px;"><strong>Learned now:</strong>${renderList(t.learned)}</div>
+        <div style="margin-top:8px;"><strong>Insights used:</strong>${renderList(t.insights)}</div>
+        <div style="margin-top:8px;"><strong>Facts used:</strong>${renderList(t.facts)}</div>
+        <div style="margin-top:8px;"><strong>Lessons used:</strong>${renderList(t.lessons)}</div>
+        <div style="margin-top:8px;"><strong>Hybrid RAG notes:</strong>${renderList(t.notes)}</div>
+        ${t.review ? `<div style="margin-top:8px;"><strong>Self-review:</strong><div class="muted">${esc(t.review)}</div></div>` : ''}`;
+    }
+
+    function buildVisualContext(bDiv, tr) {
+      const strip = document.createElement('div');
+      strip.className = 'ctx-strip';
+      const conf = tr.confidence != null ? ` ${Math.round(tr.confidence * 100)}%` : '';
+      strip.innerHTML += `<span class="ctx-badge route">${esc(tr.mode)} · ${esc(tr.router || 'rule')}${conf} · ${tr.total ?? 0}s</span>`;
+      if (tr.deep || tr.lesson_checked) {
+        strip.innerHTML += `<span class="ctx-badge deep">${tr.deep ? 'Reflexion /deep' : 'Rule verified'}</span>`;
+      }
+      if (tr.learned && tr.learned.length) {
+        strip.innerHTML += `<span class="ctx-badge learn">Learned ${tr.learned.length} item(s)</span>`;
+      }
+      const memCount = (tr.facts?.length || 0) + (tr.lessons?.length || 0) + (tr.insights?.length || 0);
+      if (memCount > 0) {
+        strip.innerHTML += `<span class="ctx-badge mem">Memory: ${tr.facts?.length || 0} facts · ${tr.lessons?.length || 0} rules</span>`;
+      }
+      if (tr.notes && tr.notes.length) {
+        const files = [...new Set(tr.notes.map(n => (n.match(/^\[([^\]]+)\]/) || [,'notes'])[1]))];
+        strip.innerHTML += `<span class="ctx-badge kb" title="Click to inspect cited notes" onclick="this.parentElement.nextElementSibling && (this.parentElement.nextElementSibling.style.display='block')">Notes: ${files.map(esc).join(', ')}</span>`;
+      }
+
+      const hasDetail = (tr.learned?.length || tr.facts?.length || tr.lessons?.length || tr.insights?.length || tr.notes?.length || tr.review);
+      if (hasDetail) {
+        const tog = document.createElement('button');
+        tog.type = 'button';
+        tog.className = 'ctx-toggle';
+        tog.textContent = 'Show context';
+        const drawer = document.createElement('div');
+        drawer.className = 'ctx-drawer';
+        drawer.innerHTML =
+          (tr.learned?.length ? `<div><strong>Learned:</strong> ${tr.learned.map(esc).join(' · ')}</div>` : '') +
+          (tr.insights?.length ? `<div><strong>Insights:</strong> ${tr.insights.map(esc).join(' | ')}</div>` : '') +
+          (tr.facts?.length ? `<div><strong>Facts:</strong> ${tr.facts.map(esc).join(' | ')}</div>` : '') +
+          (tr.lessons?.length ? `<div><strong>Lessons:</strong> ${tr.lessons.map(esc).join(' | ')}</div>` : '') +
+          (tr.notes?.length ? `<div><strong>Hybrid RAG Notes:</strong> ${tr.notes.map(esc).join(' | ')}</div>` : '') +
+          (tr.review ? `<div><strong>Self-review:</strong> ${esc(tr.review)}</div>` : '');
+        tog.onclick = () => {
+          const open = drawer.style.display === 'block';
+          drawer.style.display = open ? 'none' : 'block';
+          tog.textContent = open ? 'Show context' : 'Hide context';
+        };
+        strip.appendChild(tog);
+        bDiv.appendChild(strip);
+        bDiv.appendChild(drawer);
+      } else {
+        bDiv.appendChild(strip);
+      }
+
+      if (tr.suggestions && tr.suggestions.length) {
+        const sug = document.createElement('div');
+        sug.className = 'follow-ups';
+        for (const s of tr.suggestions) {
+          const ch = document.createElement('button');
+          ch.type = 'button';
+          ch.className = 'follow-chip';
+          ch.textContent = s;
+          ch.onclick = () => runSuggestion(s);
+          sug.appendChild(ch);
+        }
+        bDiv.appendChild(sug);
+      }
+    }
+
+    function openInlineFeedback(bDiv, question, answer, episode_id, meta) {
+      if (bDiv.querySelector('.fb-inline')) return;
+      const box = document.createElement('div');
+      box.className = 'fb-inline';
+      box.innerHTML = `
+        <div style="font-size:12px;color:#fda4af;font-weight:600;">Teach CogniCore what to fix next time:</div>
+        <div style="display:flex;gap:5px;flex-wrap:wrap;">
+          <button type="button" class="quick-btn" onclick="this.closest('.fb-inline').querySelector('input').value='Keep it concise under 60 words'">Too long</button>
+          <button type="button" class="quick-btn" onclick="this.closest('.fb-inline').querySelector('input').value='Include a real-world analogy'">Add analogy</button>
+          <button type="button" class="quick-btn" onclick="this.closest('.fb-inline').querySelector('input').value='Include a short Python code example'">Add code</button>
+        </div>
+        <input type="text" placeholder="e.g. Always include a numerical example with units..." />
+        <div style="display:flex;gap:6px;">
+          <button type="button" class="btn-sm" style="border-color:rgba(16,185,129,.6);color:#6ee7b7;">Save Rule</button>
+          <button type="button" class="btn-sm" onclick="this.closest('.fb-inline').remove()">Cancel</button>
+        </div>`;
+      const inp = box.querySelector('input');
+      const saveBtn = box.querySelectorAll('button')[3];
+      saveBtn.onclick = () => {
+        const reason = inp.value.trim();
+        box.remove();
+        sendFeedback(question, answer, false, reason, episode_id, meta);
+      };
+      inp.onkeydown = (ev) => {
+        if (ev.key === 'Enter') { ev.preventDefault(); saveBtn.click(); }
+      };
+      bDiv.appendChild(box);
+      inp.focus();
+    }
+
+    async function loadStatus() {
+      const r = await fetch('/api/status');
+      renderState(await r.json());
+    }
+
+    async function sendChat(e) {
+      e.preventDefault();
+      const inp = document.getElementById('chat-input');
+      const btn = document.getElementById('send-btn');
+      const text = inp.value.trim();
+      if (!text) return;
+      const deep = document.getElementById('deep-toggle').checked;
+      const compare = document.getElementById('compare-toggle').checked;
+      inp.value = ''; btn.disabled = true;
+      localStorage.setItem('cos_session_id', currentSessionId);
+
+      const box = document.getElementById('messages');
+      const uDiv = document.createElement('div');
+      uDiv.className = 'msg user';
+      uDiv.textContent = (deep ? '/deep ' : '') + text;
+      box.appendChild(uDiv);
+
+      let cosTarget, plainTarget, bDiv;
+      if (compare) {
+        const grid = document.createElement('div');
+        grid.className = 'compare-grid';
+        const cosCol = document.createElement('div');
+        cosCol.className = 'compare-col cos msg bot';
+        cosCol.innerHTML = '<div class="compare-tag">CogniCore</div>';
+        cosTarget = document.createElement('div');
+        cosTarget.innerHTML = '<span class="thinking"><span class="pulse"></span> Routing &amp; retrieving context...</span>';
+        cosCol.appendChild(cosTarget);
+
+        const plainCol = document.createElement('div');
+        plainCol.className = 'compare-col plain msg bot';
+        plainCol.innerHTML = '<div class="compare-tag">Plain Ollama (Baseline)</div>';
+        plainTarget = document.createElement('div');
+        plainTarget.innerHTML = '<span class="muted">Waiting...</span>';
+        plainCol.appendChild(plainTarget);
+
+        grid.appendChild(cosCol); grid.appendChild(plainCol);
+        box.appendChild(grid);
+        bDiv = cosCol;
+        bDiv._plainCol = plainCol;
+      } else {
+        bDiv = document.createElement('div');
+        bDiv.className = 'msg bot';
+        cosTarget = document.createElement('div');
+        cosTarget.innerHTML = '<span class="thinking"><span class="pulse"></span> Routing &amp; retrieving context...</span>';
+        bDiv.appendChild(cosTarget);
+        box.appendChild(bDiv);
+      }
+      box.scrollTop = box.scrollHeight;
+      setPipeStage(['observe', 'router', 'context'], false);
+
+      let full = '', plainFull = '';
+      const resp = await fetch('/api/chat', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({message: text, deep, compare, session_id: currentSessionId})
+      });
+      const reader = resp.body.getReader();
+      const dec = new TextDecoder();
+      let buf = '';
+      while (true) {
+        const {done, value} = await reader.read();
+        if (done) break;
+        buf += dec.decode(value, {stream: true});
+        const lines = buf.split('\n\n');
+        buf = lines.pop();
+        for (const chunk of lines) {
+          if (!chunk.startsWith('data: ')) continue;
+          const ev = JSON.parse(chunk.slice(6));
+          if (ev.type === 'stage') {
+            if (ev.step === 'routing') {
+              setPipeStage(['observe', 'router', 'context'], false);
+            } else if (ev.step === 'streaming') {
+              setPipeStage(deep ? ['observe', 'router', 'context', 'brain', 'reflect', 'output'] : ['observe', 'router', 'context', 'brain', 'output'], deep);
+            }
+          } else if (ev.type === 'token') {
+            full += ev.text;
+            cosTarget.innerHTML = renderMarkdown(full);
+            box.scrollTop = box.scrollHeight;
+          } else if (ev.type === 'done') {
+            renderWhy(ev.trace);
+            renderState(ev.state);
+            buildVisualContext(bDiv, ev.trace);
+            animateFlow(ev.trace);
+            const activePipe = ['router', 'output'];
+            if (ev.trace.learned?.length) activePipe.push('observe');
+            if (ev.trace.facts?.length || ev.trace.lessons?.length || ev.trace.notes?.length) activePipe.push('context');
+            if (ev.trace.mode !== 'greeting' && ev.trace.mode !== 'memory-lookup') activePipe.push('brain');
+            if (ev.trace.deep || ev.trace.lesson_checked) activePipe.push('reflect');
+            setPipeStage(activePipe, ev.trace.deep || ev.trace.lesson_checked);
+
+            if (ev.can_feedback) {
+              const meta = document.createElement('div');
+              meta.className = 'meta-row';
+              const g = document.createElement('button');
+              g.className = 'fb-btn good'; g.textContent = 'Helpful';
+              const b = document.createElement('button');
+              b.className = 'fb-btn bad'; b.textContent = 'Needs work';
+              g.onclick = () => sendFeedback(text, full, true, '', ev.episode_id, meta);
+              b.onclick = () => openInlineFeedback(bDiv, text, full, ev.episode_id, meta);
+              meta.appendChild(g); meta.appendChild(b);
+              bDiv.appendChild(meta);
+            }
+            box.scrollTop = box.scrollHeight;
+            if (document.getElementById('voice-toggle')?.checked) speakText(full);
+          } else if (ev.type === 'plain_token' && plainTarget) {
+            plainFull += ev.text;
+            plainTarget.innerHTML = renderMarkdown(plainFull);
+            box.scrollTop = box.scrollHeight;
+          } else if (ev.type === 'plain_done' && bDiv._plainCol) {
+            const pMeta = document.createElement('div');
+            pMeta.className = 'meta-row';
+            pMeta.innerHTML = `<span>baseline · ${ev.total}s</span>`;
+            bDiv._plainCol.appendChild(pMeta);
+          }
+        }
+      }
+      btn.disabled = false;
+      inp.focus();
+    }
+
+    async function sendFeedback(question, answer, good, reason, episode_id, meta) {
+      const r = await fetch('/api/feedback', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({question, answer, good, reason, episode_id})
+      });
+      const res = await r.json();
+      renderState(res.state);
+      meta.innerHTML = `<span class="fb-done">${esc(res.message)}</span>`;
+      if (lastTrace) {
+        lastTrace = {...lastTrace, feedback_saved: true};
+        animateFlow(lastTrace);
+      }
+    }
+
+    async function deleteMemory(id) {
+      const r = await fetch('/api/memory/delete', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({id})
+      });
+      renderState((await r.json()).state);
+    }
+
+    async function saveProfile(key, inputId) {
+      const val = document.getElementById(inputId).value.trim();
+      if (!val) return;
+      const r = await fetch('/api/profile', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({key, value: val})
+      });
+      const res = await r.json();
+      document.getElementById(inputId).value = '';
+      renderState(res.state);
+    }
+
+    async function saveNote() {
+      const name = document.getElementById('kb-name').value.trim();
+      const content = document.getElementById('kb-content').value.trim();
+      if (!name || !content) return;
+      const r = await fetch('/api/knowledge', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({name, content})
+      });
+      const res = await r.json();
+      if (res.state) {
+        document.getElementById('kb-name').value = '';
+        document.getElementById('kb-content').value = '';
+        renderState(res.state);
+      } else {
+        alert(res.error || 'Failed to save');
+      }
+    }
+
+    async function newSession() {
+      const r = await fetch('/api/sessions', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: '{}'});
+      const res = await r.json();
+      currentSessionId = res.session_id;
+      localStorage.setItem('cos_session_id', currentSessionId);
+      document.getElementById('messages').innerHTML = '<div class="msg bot"><p>Started a <strong>new chat thread</strong>. Your long-term memory, facts, insights, and feedback rules remain active across sessions!</p></div>';
+      renderState(res.state);
+    }
+
+    async function deleteCurrentSession() {
+      if (currentSessionId === 'default') return;
+      await fetch('/api/sessions/delete', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({session_id: currentSessionId})
+      });
+      currentSessionId = 'default';
+      localStorage.setItem('cos_session_id', 'default');
+      document.getElementById('messages').innerHTML = '<div class="msg bot"><p>Thread deleted. Switched back to default chat.</p></div>';
+      loadStatus();
+    }
+
+    async function switchSession(sid) {
+      if (!sid) return;
+      currentSessionId = sid;
+      localStorage.setItem('cos_session_id', sid);
+      const r = await fetch('/api/sessions/' + encodeURIComponent(sid));
+      const res = await r.json();
+      const box = document.getElementById('messages');
+      box.innerHTML = '';
+      if (!res.messages || !res.messages.length) {
+        box.innerHTML = '<div class="msg bot"><p>Empty chat thread. Ask anything!</p></div>';
+        return;
+      }
+      for (const m of res.messages) {
+        const div = document.createElement('div');
+        div.className = 'msg ' + (m.role === 'user' ? 'user' : 'bot');
+        if (m.role === 'user') {
+          div.textContent = m.content;
+        } else {
+          const inner = document.createElement('div');
+          inner.innerHTML = renderMarkdown(m.content);
+          div.appendChild(inner);
+          if (m.trace) buildVisualContext(div, m.trace);
+        }
+        box.appendChild(div);
+      }
+      box.scrollTop = box.scrollHeight;
+    }
+
+    async function uploadKnowledgeFile(ev) {
+      const file = ev.target.files[0];
+      if (!file) return;
+      const buf = await file.arrayBuffer();
+      const bytes = new Uint8Array(buf);
+      let bin = '';
+      for (let i = 0; i < bytes.length; i += 8192) {
+        bin += String.fromCharCode(...bytes.subarray(i, i + 8192));
+      }
+      const r = await fetch('/api/knowledge/upload', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({filename: file.name, data_b64: btoa(bin)})
+      });
+      const res = await r.json();
+      if (res.state) {
+        renderState(res.state);
+        alert(`Indexed ${res.saved} (${res.state.knowledge_chunks} total chunks).`);
+      } else {
+        alert(res.error || 'Upload failed.');
+      }
+      ev.target.value = '';
+    }
+
+    async function importMemory(ev) {
+      const file = ev.target.files[0];
+      if (!file) return;
+      try {
+        const text = await file.text();
+        const payload = JSON.parse(text);
+        const r = await fetch('/api/import', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(payload)});
+        const res = await r.json();
+        renderState(res.state);
+        alert(`Imported ${res.imported} memories.`);
+      } catch (err) {
+        alert('Invalid backup JSON file.');
+      }
+      ev.target.value = '';
+    }
+
+    async function consolidateNow() {
+      const r = await fetch('/api/consolidate', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: '{}'});
+      const res = await r.json();
+      renderState(res.state);
+      if (lastTrace) {
+        lastTrace = {...lastTrace, consolidated: res.created || ['decay']};
+        animateFlow(lastTrace);
+      }
+      alert(res.created && res.created.length ? `Synthesized ${res.created.length} insight(s).` : 'Memory decayed/cleaned (add >=3 interactions to synthesize new insights).');
+    }
+
+    async function forgetAll() {
+      if (!confirm('Clear learned facts, lessons, and episodes?')) return;
+      const r = await fetch('/api/forget', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: '{}'});
+      renderState((await r.json()).state);
+    }
+
+    let flowInit = null;
+    const FLOW_COLS = [
+      { title: '1. Input & Retrieval', x: 14, w: 196 },
+      { title: '2. Route & Synthesize', x: 226, w: 204 },
+      { title: '3. Action & Metacognition', x: 446, w: 204 },
+      { title: '4. Output & Learning', x: 666, w: 180 },
+    ];
+    const FLOW_NODES = [
+      { id: 'query',       x: 112, y: 84,  lbl: 'User Request',          sub: 'Web UI / CLI',           icon: 'M4 6h16v10H8l-4 4V6z' },
+      { id: 'mem',         x: 112, y: 182, lbl: '3b. Hippocampus',       sub: 'SQLite BLOB · nomic',    icon: 'M12 4c4.4 0 8 1.3 8 3s-3.6 3-8 3-8-1.3-8-3 3.6-3 8-3zm-8 6c0 1.7 3.6 3 8 3s8-1.3 8-3m-16 5c0 1.7 3.6 3 8 3s8-1.3 8-3' },
+      { id: 'kb',          x: 112, y: 280, lbl: '3b. Neocortex (RAG)',   sub: 'BM25 + Dense · data/',   icon: 'M6 4h11a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zm2 4h7M8 12h7M8 16h4' },
+      { id: 'observe',     x: 328, y: 84,  lbl: '1. Passive Learner',    sub: 'Name/Goal/Facts · 0 LLM',icon: 'M12 3a6 6 0 0 1 6 6c0 2.5-1.5 4.2-3 5.5V17H9v-2.5C7.5 13.2 6 11.5 6 9a6 6 0 0 1 6-6zm-2 17h4' },
+      { id: 'router',      x: 328, y: 182, lbl: '2. Softmax Router',     sub: 'nomic-embed-text 768-d', icon: 'M11 4a7 7 0 1 0 4.9 11.9l4.1 4.1' },
+      { id: 'brain',       x: 328, y: 280, lbl: '4. Brain Synthesis',    sub: 'qwen3:1.7b · 1 call',    icon: 'M9 4a4 4 0 0 0-4 4v1a3 3 0 0 0 0 6v1a4 4 0 0 0 4 4m6-16a4 4 0 0 1 4 4v1a3 3 0 0 1 0 6v1a4 4 0 0 1-4 4m-3-16v16' },
+      { id: 'fast',        x: 548, y: 84,  lbl: '3a. Fast Path',         sub: '0.0s Greeting / Lookup', icon: 'M13 3L5 14h6l-1 7 9-11h-6l0-7z' },
+      { id: 'reflect',     x: 548, y: 182, lbl: '5. Reflexion Check',    sub: 'qwen3:1.7b · PASS/FIX',  icon: 'M12 5a7 7 0 1 1-6.2 3.8M4 5v4h4' },
+      { id: 'consolidate', x: 548, y: 280, lbl: '7b. Consolidation',     sub: 'Insights + Decay / 6 ep',icon: 'M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3' },
+      { id: 'out',         x: 756, y: 132, lbl: '6. Output + /why',      sub: 'Streamed + Citations',   icon: 'M18 6a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM6 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm12 4a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM8 11l8-3M8 13l8 3' },
+      { id: 'feedback',    x: 756, y: 256, lbl: '7a. Feedback Loop',     sub: '👍 0.9 / 👎 Rule 0.95',  icon: 'M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.3a2 2 0 0 0 2-1.7l1.4-9a2 2 0 0 0-2-2.3H14z' },
+    ];
+    const FLOW_EDGES = [
+      ['query', 'observe'], ['query', 'router'], ['observe', 'mem'],
+      ['router', 'fast'], ['router', 'brain'], ['mem', 'brain'], ['kb', 'brain'],
+      ['fast', 'out'], ['brain', 'reflect'], ['brain', 'out'], ['reflect', 'out'],
+      ['out', 'feedback'], ['feedback', 'consolidate'], ['consolidate', 'mem'],
+    ];
+
+    function buildFlowSvg(mountId) {
+      const mount = document.getElementById(mountId);
+      if (!mount) return;
+      const nodeMap = Object.fromEntries(FLOW_NODES.map(n => [n.id, n]));
+      let svg = `<svg class="flow-svg" viewBox="0 0 860 355" xmlns="http://www.w3.org/2000/svg">`;
+      for (const c of FLOW_COLS) {
+        svg += `<rect class="flow-col-box" x="${c.x}" y="14" width="${c.w}" height="328" rx="12"/>`;
+        svg += `<text class="flow-col-title" x="${c.x + c.w / 2}" y="36">${c.title}</text>`;
+      }
+      for (const [a, b] of FLOW_EDGES) {
+        const na = nodeMap[a], nb = nodeMap[b];
+        const mx = (na.x + nb.x) / 2;
+        const d = `M ${na.x} ${na.y} C ${mx} ${na.y}, ${mx} ${nb.y}, ${nb.x} ${nb.y}`;
+        svg += `<path class="flow-edge" data-edge="${a}-${b}" d="${d}"/>`;
+      }
+      for (const n of FLOW_NODES) {
+        svg += `<g class="flow-node" data-node="${n.id}" transform="translate(${n.x},${n.y})">`;
+        svg += `<circle class="flow-node-circle" r="20"/>`;
+        svg += `<g transform="translate(-11,-11)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#e2e8f0" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${n.icon}"/></svg></g>`;
+        svg += `<text class="flow-node-lbl" y="33">${n.lbl}</text>`;
+        svg += `<text class="flow-node-sub" y="45">${n.sub}</text></g>`;
+      }
+      svg += `<g class="flow-particles"></g></svg>`;
+      mount.innerHTML = svg;
+    }
+
+    function applyFlowToContainer(mountId, tr) {
+      const root = document.getElementById(mountId);
+      if (!root) return;
+      root.querySelectorAll('.flow-node').forEach(el => el.classList.remove('active', 'active-green', 'active-amber'));
+      root.querySelectorAll('.flow-edge').forEach(el => el.classList.remove('active', 'active-green', 'active-amber'));
+      const pLayer = root.querySelector('.flow-particles');
+      if (pLayer) pLayer.innerHTML = '';
+
+      const activeNodes = new Set(['query', 'router', 'out']);
+      const activeEdges = [['query', 'router', 'active']];
+
+      if (!tr) {
+        activeNodes.add('observe'); activeNodes.add('kb'); activeNodes.add('mem'); activeNodes.add('brain');
+        activeEdges.push(['query', 'observe', 'active-green'], ['observe', 'mem', 'active-green'],
+                         ['kb', 'brain', 'active'], ['mem', 'brain', 'active'], ['router', 'brain', 'active'], ['brain', 'out', 'active-green']);
+      } else {
+        if (tr.learned && tr.learned.length) {
+          activeNodes.add('observe'); activeNodes.add('mem');
+          activeEdges.push(['query', 'observe', 'active-green'], ['observe', 'mem', 'active-green']);
+        }
+        if (tr.mode === 'greeting' || tr.mode === 'memory-lookup') {
+          activeNodes.add('fast');
+          activeEdges.push(['router', 'fast', 'active-green'], ['fast', 'out', 'active-green']);
+          if (tr.mode === 'memory-lookup') activeNodes.add('mem');
+        } else {
+          activeNodes.add('brain');
+          activeEdges.push(['router', 'brain', 'active'], ['brain', 'out', 'active-green']);
+          if ((tr.facts && tr.facts.length) || (tr.lessons && tr.lessons.length) || (tr.insights && tr.insights.length)) {
+            activeNodes.add('mem');
+            activeEdges.push(['mem', 'brain', 'active']);
+          }
+          if (tr.notes && tr.notes.length) {
+            activeNodes.add('kb');
+            activeEdges.push(['kb', 'brain', 'active']);
+          }
+          if (tr.deep || tr.lesson_checked) {
+            activeNodes.add('reflect');
+            activeEdges.push(['brain', 'reflect', 'active-amber'], ['reflect', 'out', 'active-amber']);
+          }
+        }
+        if (tr.feedback_saved) {
+          activeNodes.add('feedback');
+          activeEdges.push(['out', 'feedback', 'active-green']);
+        }
+        if (tr.consolidated && tr.consolidated.length) {
+          activeNodes.add('consolidate'); activeNodes.add('mem');
+          activeEdges.push(['feedback', 'consolidate', 'active-green'], ['consolidate', 'mem', 'active-green']);
+        }
+      }
+
+      for (const id of activeNodes) {
+        const el = root.querySelector(`[data-node="${id}"]`);
+        if (el) el.classList.add(id === 'reflect' ? 'active-amber' : ((id === 'observe' || id === 'out' || id === 'fast' || id === 'feedback' || id === 'consolidate') ? 'active-green' : 'active'));
+      }
+      activeEdges.forEach(([a, b, cls], idx) => {
+        const path = root.querySelector(`[data-edge="${a}-${b}"]`);
+        if (!path) return;
+        path.classList.add(cls);
+        if (pLayer) {
+          const col = cls === 'active-amber' ? '#fbbf24' : (cls === 'active-green' ? '#34d399' : '#38bdf8');
+          const dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+          dot.setAttribute('r', '3.8');
+          dot.setAttribute('fill', col);
+          const anim = document.createElementNS('http://www.w3.org/2000/svg', 'animateMotion');
+          anim.setAttribute('dur', '1.6s');
+          anim.setAttribute('begin', `${(idx * 0.18).toFixed(2)}s`);
+          anim.setAttribute('repeatCount', 'indefinite');
+          anim.setAttribute('path', path.getAttribute('d'));
+          dot.appendChild(anim);
+          pLayer.appendChild(dot);
+        }
+      });
+    }
+
+    function animateFlow(tr) {
+      lastTrace = tr;
+      applyFlowToContainer('flow-inline-mount', tr);
+      if (document.getElementById('flow-modal').classList.contains('open')) {
+        applyFlowToContainer('flow-modal-mount', tr);
+      }
+      const cap = document.getElementById('flow-caption');
+      if (cap && tr) {
+        cap.innerHTML = `Last path: <strong>${esc(tr.mode)}</strong> (${esc(tr.router || 'rule')}) · ${tr.llm_calls ?? 0} Ollama call(s) · ${tr.total ?? 0}s`;
+      }
+    }
+
+    function replayFlow() {
+      animateFlow(lastTrace);
+    }
+
+    function openFlowModal() {
+      document.getElementById('flow-modal').classList.add('open');
+      buildFlowSvg('flow-modal-mount');
+      applyFlowToContainer('flow-modal-mount', lastTrace);
+    }
+
+    function closeFlowModal() {
+      document.getElementById('flow-modal').classList.remove('open');
+    }
+
+    function renderBenchCharts(st) {
+      const el = document.getElementById('bench-charts');
+      if (!el) return;
+      let html = '';
+      if (st.router_eval && Array.isArray(st.router_eval.loss_history)) {
+        const lh = st.router_eval.loss_history;
+        const pts = lh.map((v, i) => {
+          const x = 18 + (i / Math.max(1, lh.length - 1)) * 280;
+          const y = 70 - ((v - 0.3) / 1.15) * 56;
+          return `${x.toFixed(1)},${y.toFixed(1)}`;
+        }).join(' ');
+        html += `<div style="margin-bottom:10px;"><div class="muted" style="font-size:11px;margin-bottom:4px;">Softmax Router Loss (${lh[0]} → ${lh[lh.length-1]})</div>
+          <svg viewBox="0 0 316 80" style="width:100%;height:72px;background:#070b15;border-radius:8px;border:1px solid var(--border);">
+            <polyline fill="none" stroke="#38bdf8" stroke-width="2.5" points="${pts}"/>
+          </svg></div>`;
+      }
+      if (st.ablation && Array.isArray(st.ablation)) {
+        html += `<div class="muted" style="font-size:11px;margin-bottom:4px;">Ablation Accuracy vs. Latency</div>` +
+          st.ablation.map(a => `<div style="margin-bottom:4px;font-size:11px;">
+            <div style="display:flex;justify-content:space-between;"><span>${esc(a.config)}</span><span>${a.pct}% (${a.avg_time}s)</span></div>
+            <div class="conf-bar" style="height:5px;"><div class="conf-fill" style="width:${a.pct}%"></div></div>
+          </div>`).join('');
+      }
+      el.innerHTML = html;
+    }
+
+    function renderMemoryGraph(st) {
+      const wrap = document.getElementById('mem-graph-wrap');
+      if (!wrap) return;
+      const nodes = [];
+      const prof = st.profile || {};
+      Object.keys(prof).forEach(k => nodes.push({label: `${k}: ${prof[k]}`, color: '#22d3ee', kind: 'Profile'}));
+      (st.insight_items || []).slice(0, 4).forEach(it => nodes.push({label: it.content, color: '#34d399', kind: 'Insight'}));
+      (st.lesson_items || []).slice(0, 4).forEach(it => nodes.push({label: it.content, color: '#fbbf24', kind: 'Rule'}));
+      (st.fact_items || []).slice(0, 5).forEach(it => nodes.push({label: it.content, color: '#818cf8', kind: 'Fact'}));
+      (st.knowledge_files || []).slice(0, 4).forEach(f => nodes.push({label: f, color: '#c084fc', kind: 'Knowledge'}));
+
+      const cx = 210, cy = 135, r = 98;
+      let lines = '', circles = '';
+      nodes.forEach((n, i) => {
+        const ang = (i / Math.max(1, nodes.length)) * Math.PI * 2 - Math.PI / 2;
+        const x = cx + Math.cos(ang) * r;
+        const y = cy + Math.sin(ang) * r;
+        const shortLbl = n.label.length > 14 ? n.label.slice(0, 13) + '…' : n.label;
+        lines += `<line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="rgba(148,163,199,.3)" stroke-width="1.2"/>`;
+        circles += `<g style="cursor:pointer" onclick="document.getElementById('graph-detail').innerHTML='<strong>'+esc('${n.kind}')+':</strong> '+esc(${JSON.stringify(n.label)})">
+          <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="15" fill="${n.color}" fill-opacity="0.22" stroke="${n.color}" stroke-width="1.6"/>
+          <text x="${x.toFixed(1)}" y="${(y + 25).toFixed(1)}" text-anchor="middle" fill="#cbd5e1" font-size="8.5">${esc(shortLbl)}</text>
+        </g>`;
+      });
+      wrap.innerHTML = `<svg viewBox="0 0 420 270" style="width:100%;height:260px;">
+        ${lines}
+        <circle cx="${cx}" cy="${cy}" r="26" fill="#6366f1" fill-opacity="0.3" stroke="#818cf8" stroke-width="2"/>
+        <text x="${cx}" y="${cy + 3}" text-anchor="middle" fill="#ffffff" font-size="10.5" font-weight="700">CogniCore</text>
+        ${circles}
+      </svg>`;
+    }
+
+    async function startQuiz() {
+      const fn = document.getElementById('quiz-file')?.value;
+      const box = document.getElementById('quiz-box');
+      const btn = document.getElementById('quiz-btn');
+      if (!fn || !box) return;
+      btn.disabled = true;
+      box.innerHTML = `<span class="muted">Generating quiz from ${esc(fn)}...</span>`;
+      try {
+        const r = await fetch('/api/quiz', {
+          method: 'POST', headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({filename: fn, count: 3})
+        });
+        const res = await r.json();
+        const qs = res.questions || [];
+        if (!qs.length) {
+          box.innerHTML = '<span class="muted">Could not generate questions from this file.</span>';
+        } else {
+          box.innerHTML = qs.map((q, qi) => `
+            <div style="background:#0f172a;border:1px solid var(--border);border-radius:8px;padding:8px;margin-bottom:8px;">
+              <div style="font-weight:600;margin-bottom:6px;font-size:12.5px;">Q${qi+1}. ${esc(q.q)}</div>
+              <div style="display:flex;flex-direction:column;gap:4px;">
+                ${q.options.map((opt, oi) => `<button type="button" class="quick-btn" style="text-align:left;" onclick="answerQuiz(this, ${oi === q.answer}, ${JSON.stringify(fn)}, ${JSON.stringify(q.q)}, ${JSON.stringify(q.explanation || '')})">${esc(opt)}</button>`).join('')}
+              </div>
+              <div class="q-res muted" style="font-size:11.5px;margin-top:5px;"></div>
+            </div>`).join('');
+        }
+      } catch (e) {
+        box.innerHTML = '<span class="muted">Quiz request failed.</span>';
+      }
+      btn.disabled = false;
+    }
+
+    async function answerQuiz(btn, correct, fname, topic, expl) {
+      const resEl = btn.closest('div').parentElement.querySelector('.q-res');
+      if (correct) {
+        btn.style.borderColor = '#10b981';
+        btn.style.color = '#6ee7b7';
+        if (resEl) resEl.innerHTML = `<span style="color:#34d399;">Correct!</span> ${esc(expl)}`;
+      } else {
+        btn.style.borderColor = '#ef4444';
+        btn.style.color = '#fca5a5';
+        if (resEl) resEl.innerHTML = `<span style="color:#f87171;">Saved as weak topic for review.</span> ${esc(expl)}`;
+        const r = await fetch('/api/quiz/record', {
+          method: 'POST', headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({filename: fname, topic, correct: false})
+        });
+        const j = await r.json();
+        if (j.state) renderState(j.state);
+      }
+    }
+
+    let recognition = null;
+    function toggleMic() {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) { alert('Speech recognition is supported in Edge/Chrome.'); return; }
+      const micBtn = document.getElementById('mic-btn');
+      if (recognition) { recognition.stop(); recognition = null; micBtn.textContent = '🎤'; return; }
+      recognition = new SR();
+      recognition.lang = 'en-US';
+      micBtn.textContent = '⏹';
+      recognition.onresult = (e) => {
+        const txt = e.results[0][0].transcript;
+        document.getElementById('chat-input').value = txt;
+      };
+      recognition.onend = () => { recognition = null; micBtn.textContent = '🎤'; };
+      recognition.start();
+    }
+
+    function speakText(text) {
+      if (!('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const clean = text.replace(/```[\s\S]*?```/g, 'code snippet').replace(/[#*`_\[\]]/g, '');
+      const u = new SpeechSynthesisUtterance(clean.slice(0, 600));
+      u.rate = 1.05;
+      window.speechSynthesis.speak(u);
+    }
+
+    buildFlowSvg('flow-inline-mount');
+    applyFlowToContainer('flow-inline-mount', null);
+    loadStatus().then(() => {
+      const tp = new URLSearchParams(window.location.search).get('tab');
+      if (tp && ['why', 'flow', 'graph', 'memory', 'notes'].includes(tp)) {
+        const btn = document.querySelector(`.tab-btn[onclick*="'${tp}'"]`);
+        if (btn) showTab(tp, btn);
+      }
+    });
+  </script>
+</body>
+</html>

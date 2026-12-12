@@ -1,0 +1,57 @@
+{
+  "speed": [
+    {
+      "q": "What is overfitting in machine learning?",
+      "plain": [
+        2.37,
+        4.92
+      ],
+      "cos": [
+        4.4,
+        5.05
+      ],
+      "calls": 1
+    },
+    {
+      "q": "Explain Newton's second law.",
+      "plain": [
+        2.15,
+        4.84
+      ],
+      "cos": [
+        4.49,
+        5.58
+      ],
+      "calls": 1
+    },
+    {
+      "q": "Give me a roadmap to learn AI.",
+      "plain": [
+        2.17,
+        4.9
+      ],
+      "cos": [
+        4.58,
+        6.13
+      ],
+      "calls": 1
+    },
+    {
+      "q": "What is a Python dictionary?",
+      "plain": [
+        2.22,
+        4.82
+      ],
+      "cos": [
+        4.53,
+        5.69
+      ],
+      "calls": 1
+    }
+  ],
+  "recall": {
+    "plain": 0,
+    "cognitiveos": 4,
+    "total": 4
+  }
+}

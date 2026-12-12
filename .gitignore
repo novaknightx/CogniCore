@@ -1,0 +1,28 @@
+# Python environment & cache
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# Personal runtime data & local caches (recreated automatically)
+data/cognitiveos.db
+data/cognitiveos.db-journal
+data/memory.db
+data/kb_cache.json
+data/router_cache.json
+
+# Temp rendered slide exports & intermediate HTML
+docs/ppt_assets/rendered_slides/
+docs/ppt_assets/rendered_final/
+docs/ppt_assets/rendered_50/
+docs/ppt_assets/*.html
+
+# Earlier draft PPTX files (keep final deck)
+CognitiveOS_B14.pptx
+CogniCore_B14.pptx
+
+# OS / IDE clutter
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

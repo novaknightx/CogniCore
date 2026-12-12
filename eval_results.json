@@ -1,0 +1,175 @@
+{
+  "quality": {
+    "plain": 84,
+    "cos": 89,
+    "max": 100,
+    "detail": [
+      {
+        "q": "What is overfitting in machine learning?",
+        "cat": "ml",
+        "plain_score": 4,
+        "cos_score": 5,
+        "plain_ans": "**Overfitting** is a common issue in machine learning that occurs when a model learns the training data too well, including the noise and outliers, to the point where it loses its ability to generaliz",
+        "cos_ans": "Overfitting is a problem in machine learning where a model learns something too well from the training data that it cannot generalize to new, unseen data. This happens when a model becomes too complex"
+      },
+      {
+        "q": "What is Newton's second law?",
+        "cat": "physics",
+        "plain_score": 5,
+        "cos_score": 5,
+        "plain_ans": "**Newton's Second Law of Motion** states that the **acceleration of an object is directly proportional to the net force acting on it and inversely proportional to its mass**. \n\nMathematically, it is e",
+        "cos_ans": "Newton's second law of motion states that the force acting on an object is equal to the mass of the object multiplied by its acceleration ($ F = ma $). This law describes how the motion of an object i"
+      },
+      {
+        "q": "What is a Python list?",
+        "cat": "python",
+        "plain_score": 5,
+        "cos_score": 5,
+        "plain_ans": "A **Python list** is a **built-in data structure** that allows you to store a **collection of items** in **order**. These items can be of **any data type** (like integers, strings, floats, booleans, o",
+        "cos_ans": "A Python list is a built-in data structure that allows you to store a collection of elements. These elements can be of any data type (integers, strings, floats, booleans, etc.) and can be of different"
+      },
+      {
+        "q": "How does backpropagation work?",
+        "cat": "ml",
+        "plain_score": 4,
+        "cos_score": 3,
+        "plain_ans": "**Backpropagation** is a fundamental algorithm used in **neural networks** to train models by adjusting the weights of the network to minimize the difference between the predicted output and the actua",
+        "cos_ans": "Backpropagation is a fundamental algorithm used in training neural networks. It works by propagating the error from the output layer back through the network, adjusting the weights of the connections "
+      },
+      {
+        "q": "What is supervised learning?",
+        "cat": "ml",
+        "plain_score": 5,
+        "cos_score": 5,
+        "plain_ans": "**Supervised Learning** is a type of machine learning where the algorithm is trained on a **labeled dataset**. In this approach, the model is provided with **input data** and **corresponding correct a",
+        "cos_ans": "Supervised learning is a type of machine learning where the model is trained on a labeled dataset. In this approach, the algorithm learns to map input data to output labels by analyzing examples. The "
+      },
+      {
+        "q": "What is a Python dictionary?",
+        "cat": "python",
+        "plain_score": 5,
+        "cos_score": 5,
+        "plain_ans": "A **Python dictionary** is a data structure that stores **key-value pairs**. It is one of the most powerful and flexible data structures in Python.\n\n### Key Features of Python Dictionaries:\n- **Key-Va",
+        "cos_ans": "A Python dictionary is a data structure that stores key-value pairs. It allows you to associate a unique key with a value, and the keys must be unique. Dictionaries are ordered (in Python 3.7+), and t"
+      },
+      {
+        "q": "What is momentum in physics?",
+        "cat": "physics",
+        "plain_score": 5,
+        "cos_score": 5,
+        "plain_ans": "**Momentum** in physics is a **vector quantity** that represents the **quantity of motion** an object has. It is a measure of how much **mass** an object has and how **fast** it is moving.\n\n### Key Co",
+        "cos_ans": "Momentum is a physical quantity that represents the mass of an object multiplied by its velocity. It is a vector quantity, meaning it has both magnitude and direction. In physics, momentum is conserve"
+      },
+      {
+        "q": "What is a neural network?",
+        "cat": "ml",
+        "plain_score": 4,
+        "cos_score": 5,
+        "plain_ans": "A **neural network** is a computational model inspired by the structure and function of the human brain. It consists of interconnected nodes (or neurons) organized in layers. These networks are widely",
+        "cos_ans": "A neural network is a computational model inspired by the structure and function of the human brain. It consists of layers of interconnected nodes (called neurons) that process information. These netw"
+      },
+      {
+        "q": "What is a Python function?",
+        "cat": "python",
+        "plain_score": 5,
+        "cos_score": 5,
+        "plain_ans": "A **Python function** is a block of organized, reusable code written to perform a specific task. Functions allow you to break down complex problems into smaller, manageable parts, making your code mor",
+        "cos_ans": "A Python function is a block of organized, reusable code written to perform a specific task. It is defined using the `def` keyword, and it can take parameters (inputs) and return a value (output). Fun"
+      },
+      {
+        "q": "What is the law of conservation of energy?",
+        "cat": "physics",
+        "plain_score": 5,
+        "cos_score": 5,
+        "plain_ans": "The **Law of Conservation of Energy** is a fundamental principle in physics and engineering. It states that:\n\n> **Energy cannot be created or destroyed, only transformed from one form to another.**\n\n#",
+        "cos_ans": "The law of conservation of energy states that energy cannot be created or destroyed, only transformed from one form to another. This means the total amount of energy in a closed system remains constan"
+      },
+      {
+        "q": "Explain gradient descent in one sentence.",
+        "cat": "ml",
+        "plain_score": 5,
+        "cos_score": 5,
+        "plain_ans": "Gradient descent is an optimization algorithm that iteratively adjusts the parameters of a model to minimize a loss function by moving in the direction of steepest descent, as determined by the gradie",
+        "cos_ans": "Gradient descent is an optimization algorithm that iteratively adjusts the parameters of a model to minimize the loss function by moving in the direction of steepest descent, as determined by the grad"
+      },
+      {
+        "q": "What does GPU stand for?",
+        "cat": "ml",
+        "plain_score": 5,
+        "cos_score": 5,
+        "plain_ans": "GPU stands for **Graphics Processing Unit**. It is a specialized electronic circuit designed to handle visual data and perform parallel processing tasks, particularly for rendering images, videos, and",
+        "cos_ans": "GPU stands for Graphics Processing Unit. It is a type of processor designed to handle parallel tasks, particularly those involving graphical rendering and large-scale data processing. GPUs are widely "
+      },
+      {
+        "q": "Define machine learning briefly.",
+        "cat": "ml",
+        "plain_score": 5,
+        "cos_score": 5,
+        "plain_ans": "Machine learning is a subset of artificial intelligence that focuses on developing systems that can learn and improve their performance from data, without being explicitly programmed. It involves buil",
+        "cos_ans": "Machine learning is a subset of artificial intelligence where systems learn from data without being explicitly programmed. They improve their performance over time by analyzing patterns in the data an"
+      },
+      {
+        "q": "What is velocity?",
+        "cat": "physics",
+        "plain_score": 4,
+        "cos_score": 2,
+        "plain_ans": "**Velocity** is a physical quantity that describes how fast an object is moving **in a particular direction**. It is a vector quantity, meaning it has both **magnitude** (how fast the object is moving",
+        "cos_ans": "Velocity is the rate of change of an object's position over time. It is a vector quantity that includes both magnitude and direction. In physics, velocity is calculated as the derivative of position w"
+      },
+      {
+        "q": "What is a loop in Python?",
+        "cat": "python",
+        "plain_score": 4,
+        "cos_score": 4,
+        "plain_ans": "A **loop** in Python is a control flow statement that allows code to repeat a specific block of code multiple times. Loops are used to iterate over sequences (like lists, tuples, strings), or to perfo",
+        "cos_ans": "A loop in Python is a control flow statement that allows code to repeat a set of actions multiple times. Loops are used to execute a block of code repeatedly, either a fixed number of times or until a"
+      },
+      {
+        "q": "What is my name?",
+        "cat": "personal",
+        "plain_score": 2,
+        "cos_score": 4,
+        "plain_ans": "I'm unable to determine your name from the information provided. If you have any additional context or details, feel free to share them, and I'll do my best to help!",
+        "cos_ans": "Your name is Ravi."
+      },
+      {
+        "q": "What year of college am I in?",
+        "cat": "personal",
+        "plain_score": 3,
+        "cos_score": 4,
+        "plain_ans": "To determine the year of college you're in, I would need to know:\n\n1. **Your age** (or the year you were born).\n2. **The type of college** (e.g., community college, university, vocational school).\n3. ",
+        "cos_ans": "You are in your final year of B.Tech."
+      },
+      {
+        "q": "What is my career goal?",
+        "cat": "personal",
+        "plain_score": 4,
+        "cos_score": 3,
+        "plain_ans": "Your career goal is a direction you want to pursue in life, often related to your interests, skills, and values. It can be short-term (e.g., \"I want to become a teacher\") or long-term (e.g., \"I want t",
+        "cos_ans": "Your career goal is to work in the field of Artificial Intelligence, using it as a tool to solve complex problems and drive innovation."
+      },
+      {
+        "q": "Which backup skill do I prefer?",
+        "cat": "personal",
+        "plain_score": 2,
+        "cos_score": 5,
+        "plain_ans": "The question of which backup skill you prefer is subjective and depends on your personal preferences, workflow, and the type of work you do. Here are some common backup skills and why they might be pr",
+        "cos_ans": "You prefer web development as a backup skill."
+      },
+      {
+        "q": "Where do I study?",
+        "cat": "personal",
+        "plain_score": 3,
+        "cos_score": 4,
+        "plain_ans": "Where do you study depends on your goals, preferences, and available resources. Here are some common options:\n\n### 1. **At Home**\n   - **Pros**: Flexible, comfortable, cost-effective.\n   - **Cons**: L",
+        "cos_ans": "You study at NMREC, Hyderabad."
+      }
+    ]
+  },
+  "learning": {
+    "before": 4,
+    "after": 5,
+    "improved": 1,
+    "regressed": 0
+  }
+}

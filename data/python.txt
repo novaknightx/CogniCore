@@ -1,0 +1,8 @@
+Python is a high-level interpreted programming language known for simplicity.
+Lists are ordered mutable collections: my_list = [1, 2, 3].
+Dictionaries store key-value pairs: my_dict = {"key": "value"}.
+Functions are defined with the def keyword: def my_function():
+Python libraries for AI: numpy, pandas, matplotlib, scikit-learn, pytorch, tensorflow.
+Virtual environments isolate project dependencies using venv.
+To learn Python: start with basics, then data structures, then functions, then OOP, then libraries.
+A loop in Python (for loop or while loop) is used to repeat a block of code multiple times.

@@ -1,0 +1,292 @@
+{
+  "total": 20,
+  "before": 3,
+  "after": 16,
+  "improved": 15,
+  "missed_before": 17,
+  "fix_rate_pct": 88.2,
+  "regressed": 2,
+  "retried_count": 13,
+  "details": [
+    {
+      "q1": "Explain overfitting in machine learning.",
+      "q2": "Why does a model fail on unseen test data when it overfits?",
+      "rule": "Include a real-world analogy comparing it to memorizing exam questions.",
+      "r1_pass": true,
+      "r2_pass": true,
+      "lessons_used": [
+        "Topic 'Explain regularization in ML.' -> MUST follow rule: Explicitly contrast L1 (Lasso) and L2 (Ridge) regularization.",
+        "Topic 'Explain precision vs recall.' -> MUST follow rule: Use a medical disease screening example to contrast false positives and false negatives.",
+        "Topic 'Which local models power CognitiveOS?' -> MUST follow rule: Name both exact Ollama model tags: qwen3:1.7b and nomic-embed-text."
+      ],
+      "retried": true,
+      "r2_ans": "A model fails on unseen test data when it overfits because it learns to memorize the training data rather than generalize to new data. This happens when the model becomes too complex and starts capturing noise or specific details in the tra"
+    },
+    {
+      "q1": "What is gradient descent?",
+      "q2": "How does gradient descent update model weights?",
+      "rule": "Always include the exact weight update formula w = w - lr * grad.",
+      "r1_pass": false,
+      "r2_pass": true,
+      "lessons_used": [
+        "Topic 'What is gradient descent?' -> MUST follow rule: Always include the exact weight update formula w = w - lr * grad.",
+        "Topic 'Explain regularization in ML.' -> MUST follow rule: Explicitly contrast L1 (Lasso) and L2 (Ridge) regularization.",
+        "Topic 'Explain transfer learning.' -> MUST follow rule: Give BERT or ResNet as a concrete pretrained model example."
+      ],
+      "retried": false,
+      "r2_ans": "Gradient descent updates model weights by moving in the direction opposite to the gradient of the loss function with respect to the weights. The update rule is:  \n**w = w - lr * grad**,  \nwhere `lr` is the learning rate and `grad` is the gr"
+    },
+    {
+      "q1": "Explain a Python dictionary.",
+      "q2": "How do dictionaries store and look up data in Python?",
+      "rule": "Include a short Python code block showing how to create a dict and access a key.",
+      "r1_pass": false,
+      "r2_pass": true,
+      "lessons_used": [
+        "Topic 'Explain a Python dictionary.' -> MUST follow rule: Include a short Python code block showing how to create a dict and access a key.",
+        "Topic 'What is a Python list?' -> MUST follow rule: Mention mutability and include a code example using .append().",
+        "Topic 'What is an API in Python web apps?' -> MUST follow rule: Use a restaurant waiter analogy and mention JSON."
+      ],
+      "retried": false,
+      "r2_ans": "Dictionaries in Python store data as key-value pairs, where each key is unique. To look up data, you use the key, and the value is returned. For example:\n\n```python\nmy_dict = {\"name\": \"Alice\", \"age\": 30}\nprint(my_dict[\"name\"])  # Output: Al"
+    },
+    {
+      "q1": "Explain Newton's second law.",
+      "q2": "How do force, mass, and acceleration relate in Newton's second law?",
+      "rule": "Always include a numerical calculation example with units (kg, m/s^2, N).",
+      "r1_pass": false,
+      "r2_pass": true,
+      "lessons_used": [
+        "Topic 'Explain Newton's second law.' -> MUST follow rule: Always include a numerical calculation example with units (kg, m/s^2, N).",
+        "Topic 'Explain kinetic energy.' -> MUST follow rule: Include the formula KE = 0.5*m*v^2 and an example with a moving car.",
+        "Topic 'What is potential energy?' -> MUST follow rule: Include the formula PE = mgh and a hydroelectric dam example."
+      ],
+      "retried": true,
+      "r2_ans": "Force, mass, and acceleration are related by Newton's second law:  \n**F = ma**, where:  \n- **F** is the net force  \n- **m** is the object's mass  \n- **a** is the acceleration produced  \n\n**Example**: A 5-kg object accelerates at 2 m/s\u00b2. The"
+    },
+    {
+      "q1": "What is supervised learning?",
+      "q2": "How does supervised learning work in machine learning?",
+      "rule": "Explicitly contrast supervised learning against unsupervised learning.",
+      "r1_pass": true,
+      "r2_pass": false,
+      "lessons_used": [
+        "Topic 'Explain regularization in ML.' -> MUST follow rule: Explicitly contrast L1 (Lasso) and L2 (Ridge) regularization.",
+        "Topic 'Explain neural networks.' -> MUST follow rule: Keep the answer strictly under 45 words total.",
+        "Topic 'Explain transfer learning.' -> MUST follow rule: Give BERT or ResNet as a concrete pretrained model example."
+      ],
+      "retried": true,
+      "r2_ans": "Explain neural networks: A network of interconnected nodes (neurons) that process data. They learn patterns through layers, adjusting weights via backpropagation. Used in tasks like image recognition, natural language processing. Follow-up:"
+    },
+    {
+      "q1": "Explain neural networks.",
+      "q2": "What is a multilayer neural network?",
+      "rule": "Keep the answer strictly under 45 words total.",
+      "r1_pass": false,
+      "r2_pass": false,
+      "lessons_used": [
+        "Topic 'Explain neural networks.' -> MUST follow rule: Keep the answer strictly under 45 words total.",
+        "Topic 'Which local models power CognitiveOS?' -> MUST follow rule: Name both exact Ollama model tags: qwen3:1.7b and nomic-embed-text.",
+        "Topic 'Which vector database does CognitiveOS use?' -> MUST follow rule: CognitiveOS does NOT use ChromaDB or LangChain; state clearly that it uses SQLite with binary BLOBs."
+      ],
+      "retried": false,
+      "r2_ans": "A multilayer neural network consists of multiple layers of interconnected nodes (neurons). It includes an input layer, hidden layers, and an output layer. The network learns patterns from data by adjusting weights through backpropagation, e"
+    },
+    {
+      "q1": "Describe reinforcement learning.",
+      "q2": "How does an agent learn in reinforcement learning?",
+      "rule": "Explain it using a video game player analogy with points or levels.",
+      "r1_pass": false,
+      "r2_pass": true,
+      "lessons_used": [
+        "Topic 'Describe reinforcement learning.' -> MUST follow rule: Explain it using a video game player analogy with points or levels.",
+        "Topic 'Explain transfer learning.' -> MUST follow rule: Give BERT or ResNet as a concrete pretrained model example.",
+        "Topic 'Explain regularization in ML.' -> MUST follow rule: Explicitly contrast L1 (Lasso) and L2 (Ridge) regularization."
+      ],
+      "retried": true,
+      "r2_ans": "**Describe reinforcement learning:**  \nReinforcement learning (RL) is like a video game player trying to maximize points by choosing actions in a dynamic environment. The player receives rewards for successful moves and penalties for mistak"
+    },
+    {
+      "q1": "What is backpropagation?",
+      "q2": "How are gradients computed backward through a neural network?",
+      "rule": "Explicitly mention the chain rule from calculus.",
+      "r1_pass": false,
+      "r2_pass": true,
+      "lessons_used": [
+        "Topic 'What is gradient descent?' -> MUST follow rule: Always include the exact weight update formula w = w - lr * grad.",
+        "Topic 'Explain neural networks.' -> MUST follow rule: Keep the answer strictly under 45 words total.",
+        "Topic 'What is backpropagation?' -> MUST follow rule: Explicitly mention the chain rule from calculus."
+      ],
+      "retried": true,
+      "r2_ans": "**Describe backpropagation:**  \nBackpropagation computes gradients using the chain rule to adjust weights in neural networks. It calculates how changes in weights affect the loss function, enabling the model to minimize errors through itera"
+    },
+    {
+      "q1": "What is a Python list?",
+      "q2": "How do lists work in Python?",
+      "rule": "Mention mutability and include a code example using .append().",
+      "r1_pass": false,
+      "r2_pass": true,
+      "lessons_used": [
+        "Topic 'What is a Python list?' -> MUST follow rule: Mention mutability and include a code example using .append().",
+        "Topic 'Explain a Python dictionary.' -> MUST follow rule: Include a short Python code block showing how to create a dict and access a key.",
+        "Topic 'What is an API in Python web apps?' -> MUST follow rule: Use a restaurant waiter analogy and mention JSON."
+      ],
+      "retried": true,
+      "r2_ans": "**Describe Python lists:**  \nPython lists are ordered, mutable collections that can contain any type of data. They are initialized with square brackets and can include multiple elements.  \n\n- **Mutability**: Lists can be modified after crea"
+    },
+    {
+      "q1": "Explain kinetic energy.",
+      "q2": "How is energy of a moving object calculated in physics?",
+      "rule": "Include the formula KE = 0.5*m*v^2 and an example with a moving car.",
+      "r1_pass": false,
+      "r2_pass": false,
+      "lessons_used": [
+        "Topic 'Explain kinetic energy.' -> MUST follow rule: Include the formula KE = 0.5*m*v^2 and an example with a moving car.",
+        "Topic 'What is potential energy?' -> MUST follow rule: Include the formula PE = mgh and a hydroelectric dam example.",
+        "Topic 'Explain Newton's second law.' -> MUST follow rule: Always include a numerical calculation example with units (kg, m/s^2, N)."
+      ],
+      "retried": false,
+      "r2_ans": "**Calculate kinetic energy:**  \nKinetic energy is calculated using the formula:  \n$$ KE = \\frac{1}{2}mv^2 $$  \nWhere:  \n- $ m $ is mass (in kg)  \n- $ v $ is velocity (in m/s)  \n\n**Example:**  \nA car with a mass of 1000 kg moving at 10 m/s h"
+    },
+    {
+      "q1": "Which vector database does CognitiveOS use?",
+      "q2": "How does CognitiveOS store embeddings without ChromaDB?",
+      "rule": "CognitiveOS does NOT use ChromaDB or LangChain; state clearly that it uses SQLite with binary BLOBs.",
+      "r1_pass": false,
+      "r2_pass": true,
+      "lessons_used": [
+        "Topic 'Which vector database does CognitiveOS use?' -> MUST follow rule: CognitiveOS does NOT use ChromaDB or LangChain; state clearly that it uses SQLite with binary BLOBs.",
+        "Topic 'Which local models power CognitiveOS?' -> MUST follow rule: Name both exact Ollama model tags: qwen3:1.7b and nomic-embed-text.",
+        "Topic 'Explain neural networks.' -> MUST follow rule: Keep the answer strictly under 45 words total."
+      ],
+      "retried": false,
+      "r2_ans": "CognitiveOS stores embeddings using SQLite with binary BLOBs, not ChromaDB. Embeddings are saved as binary data in SQLite databases, allowing efficient storage and retrieval. This approach ensures compatibility with various systems and avoi"
+    },
+    {
+      "q1": "Which local models power CognitiveOS?",
+      "q2": "What Ollama models run CognitiveOS?",
+      "rule": "Name both exact Ollama model tags: qwen3:1.7b and nomic-embed-text.",
+      "r1_pass": false,
+      "r2_pass": true,
+      "lessons_used": [
+        "Topic 'Which local models power CognitiveOS?' -> MUST follow rule: Name both exact Ollama model tags: qwen3:1.7b and nomic-embed-text.",
+        "Topic 'Which vector database does CognitiveOS use?' -> MUST follow rule: CognitiveOS does NOT use ChromaDB or LangChain; state clearly that it uses SQLite with binary BLOBs.",
+        "Topic 'Explain neural networks.' -> MUST follow rule: Keep the answer strictly under 45 words total."
+      ],
+      "retried": true,
+      "r2_ans": "CognitiveOS does NOT use ChromaDB or LangChain; it uses SQLite with binary BLOBs.  \n**Ollama models running CognitiveOS:**  \n- **qwen3:1.7b** \u2013 Large language model for natural language processing.  \n- **nomic-embed-text** \u2013 Pretrained text"
+    },
+    {
+      "q1": "How should I prepare for an AI engineering interview?",
+      "q2": "What is the best way to get ready for AI job interviews?",
+      "rule": "Tailor the advice to building practical projects with Python and local LLMs.",
+      "r1_pass": false,
+      "r2_pass": true,
+      "lessons_used": [
+        "Topic 'How should I prepare for an AI engineering interview?' -> MUST follow rule: Tailor the advice to building practical projects with Python and local LLMs.",
+        "Topic 'Explain neural networks.' -> MUST follow rule: Keep the answer strictly under 45 words total.",
+        "Topic 'Which local models power CognitiveOS?' -> MUST follow rule: Name both exact Ollama model tags: qwen3:1.7b and nomic-embed-text."
+      ],
+      "retried": true,
+      "r2_ans": "**Step 1: Build Practical Projects**  \n- Create a Python project using TensorFlow/PyTorch for a simple AI task (e.g., classification, regression).  \n- Use Jupyter Notebooks to document your process and results.  \n\n**Step 2: Master Core Skil"
+    },
+    {
+      "q1": "Explain transfer learning.",
+      "q2": "Why is transfer learning useful in deep learning?",
+      "rule": "Give BERT or ResNet as a concrete pretrained model example.",
+      "r1_pass": false,
+      "r2_pass": true,
+      "lessons_used": [
+        "Topic 'Explain transfer learning.' -> MUST follow rule: Give BERT or ResNet as a concrete pretrained model example.",
+        "Topic 'Explain neural networks.' -> MUST follow rule: Keep the answer strictly under 45 words total.",
+        "Topic 'Describe reinforcement learning.' -> MUST follow rule: Explain it using a video game player analogy with points or levels."
+      ],
+      "retried": false,
+      "r2_ans": "Transfer learning is useful in deep learning because it leverages pre-trained models (like BERT or ResNet) that have learned patterns from large datasets. This reduces training time and improves performance on related tasks. For example, a "
+    },
+    {
+      "q1": "What is potential energy?",
+      "q2": "Explain stored gravitational energy in physics.",
+      "rule": "Include the formula PE = mgh and a hydroelectric dam example.",
+      "r1_pass": false,
+      "r2_pass": true,
+      "lessons_used": [
+        "Topic 'What is potential energy?' -> MUST follow rule: Include the formula PE = mgh and a hydroelectric dam example.",
+        "Topic 'Explain kinetic energy.' -> MUST follow rule: Include the formula KE = 0.5*m*v^2 and an example with a moving car.",
+        "Topic 'Explain Newton's second law.' -> MUST follow rule: Always include a numerical calculation example with units (kg, m/s^2, N)."
+      ],
+      "retried": false,
+      "r2_ans": "Stored gravitational energy is the potential energy stored in an object due to its position in a gravitational field. It is calculated using the formula:  \n**PE = mgh**, where:  \n- **m** = mass (in kg),  \n- **g** = acceleration due to gravi"
+    },
+    {
+      "q1": "Explain precision vs recall.",
+      "q2": "When should we care about recall vs precision in classification?",
+      "rule": "Use a medical disease screening example to contrast false positives and false negatives.",
+      "r1_pass": false,
+      "r2_pass": true,
+      "lessons_used": [
+        "Topic 'Explain precision vs recall.' -> MUST follow rule: Use a medical disease screening example to contrast false positives and false negatives.",
+        "Topic 'Explain regularization in ML.' -> MUST follow rule: Explicitly contrast L1 (Lasso) and L2 (Ridge) regularization.",
+        "Topic 'Which vector database does CognitiveOS use?' -> MUST follow rule: CognitiveOS does NOT use ChromaDB or LangChain; state clearly that it uses SQLite with binary BLOBs."
+      ],
+      "retried": true,
+      "r2_ans": "**When to Care About Recall vs. Precision:**\n- **Recall** is important in medical screening when missing a diagnosis (false negative) can be life-threatening. For example, in cancer detection, high recall ensures all cancer cases are identi"
+    },
+    {
+      "q1": "What is a virtual environment in Python?",
+      "q2": "How do Python venvs isolate dependencies on Windows?",
+      "rule": "Always include the exact Windows activation command: venv\\Scripts\\activate.",
+      "r1_pass": false,
+      "r2_pass": true,
+      "lessons_used": [
+        "Topic 'What is a virtual environment in Python?' -> MUST follow rule: Always include the exact Windows activation command: venv\\Scripts\\activate.",
+        "Topic 'What is a Python list?' -> MUST follow rule: Mention mutability and include a code example using .append().",
+        "Topic 'What is an API in Python web apps?' -> MUST follow rule: Use a restaurant waiter analogy and mention JSON."
+      ],
+      "retried": true,
+      "r2_ans": "**Python venvs handle package versioning by isolating dependencies in a separate environment.**  \n- **Package versioning:** Each venv has its own `site-packages` folder, ensuring dependencies are isolated from the system's global Python ins"
+    },
+    {
+      "q1": "Explain momentum in physics.",
+      "q2": "What happens to momentum when two objects collide?",
+      "rule": "Include p = mv and state the law of conservation of momentum.",
+      "r1_pass": true,
+      "r2_pass": false,
+      "lessons_used": [
+        "Topic 'Explain kinetic energy.' -> MUST follow rule: Include the formula KE = 0.5*m*v^2 and an example with a moving car.",
+        "Topic 'Explain Newton's second law.' -> MUST follow rule: Always include a numerical calculation example with units (kg, m/s^2, N).",
+        "Topic 'What is potential energy?' -> MUST follow rule: Include the formula PE = mgh and a hydroelectric dam example."
+      ],
+      "retried": true,
+      "r2_ans": "**Explain Newton's second law:**  \n**F = ma**  \n- **Example:** A 2 kg object accelerates at 3 m/s\u00b2.  \n- **Calculation:** F = 2 kg * 3 m/s\u00b2 = 6 N  \n- **Units:** Force is measured in newtons (N).  \n\n**Follow-up:** How does this differ from th"
+    },
+    {
+      "q1": "What is an API in Python web apps?",
+      "q2": "How do web APIs communicate between frontend and backend?",
+      "rule": "Use a restaurant waiter analogy and mention JSON.",
+      "r1_pass": false,
+      "r2_pass": true,
+      "lessons_used": [
+        "Topic 'What is an API in Python web apps?' -> MUST follow rule: Use a restaurant waiter analogy and mention JSON.",
+        "Topic 'What is backpropagation?' -> MUST follow rule: Explicitly mention the chain rule from calculus.",
+        "Topic 'Explain transfer learning.' -> MUST follow rule: Give BERT or ResNet as a concrete pretrained model example."
+      ],
+      "retried": true,
+      "r2_ans": "**What is an API in Python web apps?**  \n**Answer:**  \nAn API (Application Programming Interface) acts as a waiter in a restaurant, guiding customers to their desired tables and serving food. In Python web apps, APIs expose functions or end"
+    },
+    {
+      "q1": "Explain regularization in ML.",
+      "q2": "How does regularization reduce overfitting?",
+      "rule": "Explicitly contrast L1 (Lasso) and L2 (Ridge) regularization.",
+      "r1_pass": false,
+      "r2_pass": true,
+      "lessons_used": [
+        "Topic 'Explain regularization in ML.' -> MUST follow rule: Explicitly contrast L1 (Lasso) and L2 (Ridge) regularization.",
+        "Topic 'Which local models power CognitiveOS?' -> MUST follow rule: Name both exact Ollama model tags: qwen3:1.7b and nomic-embed-text.",
+        "Topic 'Explain precision vs recall.' -> MUST follow rule: Use a medical disease screening example to contrast false positives and false negatives."
+      ],
+      "retried": true,
+      "r2_ans": "**Regularization reduces overfitting by adding a penalty term to the loss function, discouraging the model from learning complex patterns specific to the training data.**  \n- **L1 (Lasso):** Adds a absolute value penalty, which shrinks coef"
+    }
+  ]
+}

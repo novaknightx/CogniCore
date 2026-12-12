@@ -1,0 +1,172 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1500 900" width="1500" height="900" font-family="Segoe UI, Inter, Arial, sans-serif">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#070b18"/>
+      <stop offset="100%" stop-color="#111a36"/>
+    </linearGradient>
+    <radialGradient id="brainGlow" cx="50%" cy="48%" r="48%">
+      <stop offset="0%" stop-color="#4f46e5" stop-opacity="0.22"/>
+      <stop offset="65%" stop-color="#0ea5e9" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#070b18" stop-opacity="0"/>
+    </radialGradient>
+    <marker id="arrBlue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8"/>
+    </marker>
+    <marker id="arrGreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#34d399"/>
+    </marker>
+    <marker id="arrAmber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#fbbf24"/>
+    </marker>
+    <marker id="arrPurple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#c084fc"/>
+    </marker>
+  </defs>
+
+  <rect width="1500" height="900" fill="url(#bg)"/>
+  <ellipse cx="750" cy="450" rx="580" ry="340" fill="url(#brainGlow)"/>
+
+  <!-- Title -->
+  <text x="750" y="46" text-anchor="middle" fill="#f8fafc" font-size="28" font-weight="700">CogniCore — Human-Brain Cognitive Workflow &amp; Ollama Models</text>
+  <text x="750" y="74" text-anchor="middle" fill="#94a3b8" font-size="14.5">How a single user request flows through all cognitive modules and local Ollama models (100% offline)</text>
+
+  <!-- Stylized Human Brain Silhouette Backdrop -->
+  <path d="M 355 470
+           C 305 465, 275 420, 285 365
+           C 270 300, 315 225, 395 205
+           C 430 140, 525 110, 625 125
+           C 685 95, 815 95, 880 128
+           C 975 115, 1065 155, 1095 225
+           C 1170 245, 1215 315, 1200 390
+           C 1220 455, 1180 535, 1110 555
+           C 1075 615, 995 640, 915 620
+           C 855 645, 775 635, 735 605
+           C 690 645, 600 645, 550 615
+           C 465 630, 385 595, 365 535
+           C 340 520, 340 490, 355 470 Z"
+        fill="rgba(30, 41, 59, 0.36)" stroke="#3b4d7a" stroke-width="2.5" stroke-dasharray="8,6"/>
+
+  <!-- Brain Center Sulcus / Divider Accent -->
+  <path d="M 745 145 C 735 260, 755 370, 742 585" stroke="rgba(148,163,199,0.18)" stroke-width="2" fill="none" stroke-dasharray="5,6"/>
+
+  <!-- STEP 1: User Request (Left outside brain) -->
+  <rect x="35" y="340" width="205" height="120" rx="16" fill="#17203d" stroke="#6366f1" stroke-width="2.5"/>
+  <text x="137" y="370" text-anchor="middle" fill="#a5b4fc" font-size="12.5" font-weight="700">1. USER REQUEST</text>
+  <text x="137" y="395" text-anchor="middle" fill="#f8fafc" font-size="14" font-weight="600">Query / Statement</text>
+  <text x="137" y="418" text-anchor="middle" fill="#cbd5e1" font-size="12">Web UI (web.py) or CLI</text>
+  <text x="137" y="439" text-anchor="middle" fill="#94a3b8" font-size="11">Optional /deep or Compare</text>
+
+  <!-- Sensory / Passive Learner (Top Left Brain) -->
+  <rect x="325" y="155" width="275" height="96" rx="14" fill="#102a2a" stroke="#34d399" stroke-width="2"/>
+  <text x="462" y="180" text-anchor="middle" fill="#6ee7b7" font-size="12" font-weight="700">SENSORY CORTEX · PASSIVE LEARNER</text>
+  <text x="462" y="203" text-anchor="middle" fill="#f8fafc" font-size="13.5" font-weight="600">Extract Name, Goal, Style &amp; Facts</text>
+  <text x="462" y="224" text-anchor="middle" fill="#cbd5e1" font-size="11.5">cos/learning.py → saves to SQLite</text>
+  <text x="462" y="240" text-anchor="middle" fill="#6ee7b7" font-size="11">No LLM call needed</text>
+
+  <!-- STEP 2: Prefrontal Cortex / Softmax Router -->
+  <rect x="315" y="320" width="295" height="145" rx="15" fill="#152242" stroke="#38bdf8" stroke-width="2.5"/>
+  <text x="462" y="346" text-anchor="middle" fill="#7dd3fc" font-size="12" font-weight="700">2. PREFRONTAL CORTEX · ROUTER</text>
+  <text x="462" y="370" text-anchor="middle" fill="#f8fafc" font-size="14" font-weight="600">Trained Softmax ML Classifier</text>
+  <text x="462" y="392" text-anchor="middle" fill="#cbd5e1" font-size="12">Routes: greeting | chat | answer | plan</text>
+  <rect x="345" y="406" width="235" height="26" rx="7" fill="#0c1930" stroke="#38bdf8" stroke-width="1"/>
+  <text x="462" y="423" text-anchor="middle" fill="#38bdf8" font-size="11.5" font-weight="600">Ollama: nomic-embed-text (768-d)</text>
+  <text x="462" y="452" text-anchor="middle" fill="#94a3b8" font-size="11">cos/classifier.py + regex fallback</text>
+
+  <!-- Fast Path Reflex (Bottom Left Brain) -->
+  <rect x="325" y="510" width="275" height="92" rx="14" fill="#1a2238" stroke="#64748b" stroke-width="2"/>
+  <text x="462" y="535" text-anchor="middle" fill="#cbd5e1" font-size="12" font-weight="700">SPINAL REFLEX · 0.0s FAST PATH</text>
+  <text x="462" y="558" text-anchor="middle" fill="#f8fafc" font-size="13">Greetings &amp; Self-Lookup</text>
+  <text x="462" y="578" text-anchor="middle" fill="#94a3b8" font-size="11.5">"hi", "my goal?" → instant SQLite reply</text>
+  <text x="462" y="593" text-anchor="middle" fill="#94a3b8" font-size="11">0 LLM calls</text>
+
+  <!-- STEP 3A: Hippocampus / Semantic Memory (Top Center-Right) -->
+  <rect x="655" y="150" width="295" height="145" rx="15" fill="#231942" stroke="#c084fc" stroke-width="2.5"/>
+  <text x="802" y="176" text-anchor="middle" fill="#e9d5ff" font-size="12" font-weight="700">3A. HIPPOCAMPUS · LONG-TERM MEMORY</text>
+  <text x="802" y="199" text-anchor="middle" fill="#f8fafc" font-size="14" font-weight="600">SQLite + Binary BLOB Vectors</text>
+  <text x="802" y="220" text-anchor="middle" fill="#cbd5e1" font-size="11.8">Facts · Insights · Feedback Rules · Episodes</text>
+  <rect x="685" y="232" width="235" height="26" rx="7" fill="#130d26" stroke="#c084fc" stroke-width="1"/>
+  <text x="802" y="249" text-anchor="middle" fill="#d8b4fe" font-size="11.5" font-weight="600">Ollama: nomic-embed-text (Cosine)</text>
+  <text x="802" y="279" text-anchor="middle" fill="#94a3b8" font-size="11">Ranked by meaning × importance × recency</text>
+
+  <!-- STEP 3B: Neocortex / Hybrid Knowledge (Middle Center-Right) -->
+  <rect x="655" y="330" width="295" height="140" rx="15" fill="#102536" stroke="#22d3ee" stroke-width="2.5"/>
+  <text x="802" y="356" text-anchor="middle" fill="#67e8f9" font-size="12" font-weight="700">3B. NEOCORTEX · DOMAIN KNOWLEDGE</text>
+  <text x="802" y="379" text-anchor="middle" fill="#f8fafc" font-size="14" font-weight="600">Hybrid RAG (BM25 + Dense RRF)</text>
+  <text x="802" y="400" text-anchor="middle" fill="#cbd5e1" font-size="11.8">Searches data/*.txt, *.md, *.pdf + [citations]</text>
+  <rect x="685" y="412" width="235" height="26" rx="7" fill="#081521" stroke="#22d3ee" stroke-width="1"/>
+  <text x="802" y="429" text-anchor="middle" fill="#67e8f9" font-size="11.5" font-weight="600">Ollama: nomic-embed-text + BM25</text>
+  <text x="802" y="457" text-anchor="middle" fill="#94a3b8" font-size="11">Cached in data/kb_cache.json</text>
+
+  <!-- STEP 4: Reasoning Core / Brain + Ollama qwen3:1.7b (Right Lobe) -->
+  <rect x="985" y="210" width="275" height="175" rx="16" fill="#1b1f44" stroke="#818cf8" stroke-width="2.8"/>
+  <text x="1122" y="238" text-anchor="middle" fill="#c7d2fe" font-size="12" font-weight="700">4. REASONING CORE · BRAIN</text>
+  <text x="1122" y="262" text-anchor="middle" fill="#f8fafc" font-size="14.5" font-weight="700">Prompt Synthesis &amp; Stream</text>
+  <text x="1122" y="284" text-anchor="middle" fill="#cbd5e1" font-size="11.8">Profile + Insights + Facts + Notes</text>
+  <text x="1122" y="303" text-anchor="middle" fill="#cbd5e1" font-size="11.8">+ Mandatory Feedback Rules</text>
+  <rect x="1010" y="317" width="225" height="30" rx="8" fill="#0f122b" stroke="#818cf8" stroke-width="1.3"/>
+  <text x="1122" y="337" text-anchor="middle" fill="#a5b4fc" font-size="12" font-weight="700">Ollama LLM: qwen3:1.7b</text>
+  <text x="1122" y="368" text-anchor="middle" fill="#94a3b8" font-size="11">cos/brain.py · 1 streamed call (~4–5s)</text>
+
+  <!-- STEP 5: Metacognition / Reflexion Self-Review (Lower Right Lobe) -->
+  <rect x="985" y="430" width="275" height="135" rx="15" fill="#2b2010" stroke="#fbbf24" stroke-width="2.3"/>
+  <text x="1122" y="456" text-anchor="middle" fill="#fde68a" font-size="12" font-weight="700">5. METACOGNITION · REFLEXION</text>
+  <text x="1122" y="479" text-anchor="middle" fill="#f8fafc" font-size="13.5" font-weight="600">Self-Review &amp; Rule Retry</text>
+  <text x="1122" y="500" text-anchor="middle" fill="#cbd5e1" font-size="11.5">Runs on /deep or matched lessons</text>
+  <rect x="1010" y="512" width="225" height="26" rx="7" fill="#171005" stroke="#fbbf24" stroke-width="1"/>
+  <text x="1122" y="529" text-anchor="middle" fill="#fcd34d" font-size="11.5" font-weight="600">Ollama LLM: qwen3:1.7b (PASS/FIX)</text>
+  <text x="1122" y="554" text-anchor="middle" fill="#94a3b8" font-size="11">Rewrites draft if a feedback rule failed</text>
+
+  <!-- STEP 6: Output + /why (Far Right outside brain) -->
+  <rect x="1295" y="255" width="175" height="145" rx="16" fill="#102a2a" stroke="#34d399" stroke-width="2.5"/>
+  <text x="1382" y="284" text-anchor="middle" fill="#6ee7b7" font-size="12.5" font-weight="700">6. OUTPUT + /why</text>
+  <text x="1382" y="309" text-anchor="middle" fill="#f8fafc" font-size="14" font-weight="600">Streamed Reply</text>
+  <text x="1382" y="332" text-anchor="middle" fill="#cbd5e1" font-size="11.8">Inline Context Strip:</text>
+  <text x="1382" y="352" text-anchor="middle" fill="#94a3b8" font-size="11">Router conf · Facts</text>
+  <text x="1382" y="369" text-anchor="middle" fill="#94a3b8" font-size="11">Rules · [file] citations</text>
+  <text x="1382" y="386" text-anchor="middle" fill="#94a3b8" font-size="11">Follow-up chips</text>
+
+  <!-- STEP 7: Experiential Learning & Consolidation Loop (Bottom Banner) -->
+  <rect x="315" y="665" width="950" height="125" rx="16" fill="#0f2426" stroke="#34d399" stroke-width="2.5"/>
+  <text x="790" y="695" text-anchor="middle" fill="#6ee7b7" font-size="13.5" font-weight="700">7. EXPERIENTIAL LEARNING &amp; MEMORY CONSOLIDATION (NEUROPLASTICITY)</text>
+  <text x="790" y="720" text-anchor="middle" fill="#f8fafc" font-size="13">👍 Helpful → Boost episode importance (0.9)   |   👎 Needs work + reason → Store mandatory rule (0.95) &amp; suppress bad reply (0.1)</text>
+  <text x="790" y="744" text-anchor="middle" fill="#cbd5e1" font-size="12.5">Periodic Consolidation (Ollama: qwen3:1.7b): Synthesizes recent episodes into durable Insights + decays unused memories</text>
+  <text x="790" y="768" text-anchor="middle" fill="#94a3b8" font-size="11.5">Usage tracking (access_count + last_accessed) reinforces frequently recalled knowledge</text>
+
+  <!-- Ollama Engine Legend Pill at Bottom -->
+  <rect x="315" y="812" width="950" height="54" rx="12" fill="#0e152b" stroke="#334155" stroke-width="1.5"/>
+  <text x="790" y="844" text-anchor="middle" fill="#e2e8f0" font-size="13">
+    <tspan fill="#38bdf8" font-weight="700">Ollama Embedding Model:</tspan> nomic-embed-text (Router + Memory + Hybrid RAG)     |     <tspan fill="#a5b4fc" font-weight="700">Ollama Generative Model:</tspan> qwen3:1.7b (Brain + Reflexion + Consolidation)
+  </text>
+
+  <!-- ARROWS -->
+  <!-- 1 -> Passive Learner & 1 -> Router -->
+  <path d="M 240 375 L 275 375 L 275 203 L 322 203" stroke="#34d399" stroke-width="2.2" fill="none" marker-end="url(#arrGreen)"/>
+  <path d="M 240 400 L 312 400" stroke="#38bdf8" stroke-width="2.8" fill="none" marker-end="url(#arrBlue)"/>
+
+  <!-- Passive Learner -> Memory -->
+  <path d="M 600 203 L 652 203" stroke="#34d399" stroke-width="2" fill="none" marker-end="url(#arrGreen)"/>
+
+  <!-- Router -> Fast Path -->
+  <path d="M 462 465 L 462 507" stroke="#94a3b8" stroke-width="2" stroke-dasharray="5,4" fill="none" marker-end="url(#arrBlue)"/>
+
+  <!-- Router -> Memory & Knowledge -->
+  <path d="M 610 355 L 652 245" stroke="#c084fc" stroke-width="2.5" fill="none" marker-end="url(#arrPurple)"/>
+  <path d="M 610 400 L 652 400" stroke="#38bdf8" stroke-width="2.5" fill="none" marker-end="url(#arrBlue)"/>
+
+  <!-- Memory & Knowledge -> Brain -->
+  <path d="M 950 225 L 982 265" stroke="#c084fc" stroke-width="2.5" fill="none" marker-end="url(#arrPurple)"/>
+  <path d="M 950 395 L 982 325" stroke="#38bdf8" stroke-width="2.5" fill="none" marker-end="url(#arrBlue)"/>
+
+  <!-- Brain -> Reflexion (optional) -->
+  <path d="M 1122 385 L 1122 427" stroke="#fbbf24" stroke-width="2.2" stroke-dasharray="5,4" fill="none" marker-end="url(#arrAmber)"/>
+
+  <!-- Brain -> Output & Reflexion -> Output -->
+  <path d="M 1260 295 L 1292 315" stroke="#34d399" stroke-width="2.8" fill="none" marker-end="url(#arrGreen)"/>
+  <path d="M 1260 495 L 1350 495 L 1350 403" stroke="#fbbf24" stroke-width="2.2" fill="none" marker-end="url(#arrAmber)"/>
+
+  <!-- Output -> Feedback Learning Loop -->
+  <path d="M 1382 400 L 1382 728 L 1268 728" stroke="#34d399" stroke-width="2.5" fill="none" marker-end="url(#arrGreen)"/>
+
+  <!-- Learning Loop -> Memory -->
+  <path d="M 632 665 L 632 270 L 652 270" stroke="#34d399" stroke-width="2.3" fill="none" marker-end="url(#arrGreen)"/>
+</svg>

@@ -1,0 +1,17 @@
+Artificial Intelligence is the simulation of human intelligence by machines.
+Machine Learning is a subset of AI where systems learn from data without being explicitly programmed.
+Deep Learning uses neural networks with many layers to learn complex patterns.
+Supervised learning trains models on labeled data with input-output pairs.
+Unsupervised learning finds hidden patterns in data without labels.
+Reinforcement learning trains agents through rewards and penalties.
+Natural Language Processing enables machines to understand and generate human language.
+Computer Vision allows machines to interpret and understand visual information.
+A neural network is a system of interconnected nodes inspired by the human brain.
+Overfitting occurs when a model learns training data too well and fails on new data.
+A roadmap to learn AI: start with Python, then math basics, then ML algorithms, then deep learning, then projects.
+Popular AI frameworks include TensorFlow, PyTorch, and scikit-learn.
+Large Language Models like GPT and Qwen are trained on massive text datasets.
+Transfer learning reuses a pretrained model for a new but related task.
+Backpropagation computes gradients of the loss function with respect to network weights using the chain rule.
+Gradient descent iteratively updates model parameters in the opposite direction of the gradient to minimize loss.
+A GPU (Graphics Processing Unit) accelerates deep learning by performing massively parallel matrix operations.

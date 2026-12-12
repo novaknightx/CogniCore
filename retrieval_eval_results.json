@@ -1,0 +1,82 @@
+{
+  "bm25": {
+    "recall_at_3": 0.9167,
+    "hits": 11,
+    "total": 12,
+    "mrr": 0.875
+  },
+  "dense": {
+    "recall_at_3": 0.9167,
+    "hits": 11,
+    "total": 12,
+    "mrr": 0.9167
+  },
+  "hybrid": {
+    "recall_at_3": 0.9167,
+    "hits": 11,
+    "total": 12,
+    "mrr": 0.875
+  },
+  "details": [
+    {
+      "query": "What is overfitting in machine learning?",
+      "rank": 2,
+      "top": "[ai.txt] Machine Learning is a subset of AI where systems learn from data without being ex"
+    },
+    {
+      "query": "Newton's second law force and acceleration",
+      "rank": 1,
+      "top": "[physics.txt] Newton's second law: force equals mass times acceleration (F = ma)."
+    },
+    {
+      "query": "What is a Python dictionary?",
+      "rank": 0,
+      "top": "[python.txt] Python is a high-level interpreted programming language known for simplicity."
+    },
+    {
+      "query": "What does GPU stand for?",
+      "rank": 1,
+      "top": "[ai.txt] A GPU (Graphics Processing Unit) accelerates deep learning by performing massivel"
+    },
+    {
+      "query": "How does backpropagation work?",
+      "rank": 1,
+      "top": "[ai.txt] Backpropagation computes gradients of the loss function with respect to network w"
+    },
+    {
+      "query": "Law of conservation of energy",
+      "rank": 1,
+      "top": "[physics.txt] The law of conservation of energy states that energy cannot be created or de"
+    },
+    {
+      "query": "why do models memorize noise in training data?",
+      "rank": 1,
+      "top": "[ai.txt] Overfitting occurs when a model learns training data too well and fails on new da"
+    },
+    {
+      "query": "reusing an existing pretrained model for a different problem",
+      "rank": 1,
+      "top": "[ai.txt] Transfer learning reuses a pretrained model for a new but related task."
+    },
+    {
+      "query": "learning from labeled examples with known answers",
+      "rank": 1,
+      "top": "[ai.txt] Supervised learning trains models on labeled data with input-output pairs."
+    },
+    {
+      "query": "stored energy from height above the ground",
+      "rank": 1,
+      "top": "[physics.txt] Potential energy is stored energy based on position: PE = mass * gravity * h"
+    },
+    {
+      "query": "hardware chip for fast parallel matrix math in deep learning",
+      "rank": 1,
+      "top": "[ai.txt] A GPU (Graphics Processing Unit) accelerates deep learning by performing massivel"
+    },
+    {
+      "query": "repeating a block of statements multiple times in python",
+      "rank": 1,
+      "top": "[python.txt] A loop in Python (for loop or while loop) is used to repeat a block of code m"
+    }
+  ]
+}
