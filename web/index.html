@@ -241,6 +241,94 @@
       width: min(1150px, 96vw); background: #070a12; border: 1px solid #273252;
       border-radius: 16px; padding: 18px; box-shadow: 0 24px 60px rgba(0,0,0,.7);
     }
+    /* Claude-inspired Interactive Voice Mode */
+    .voice-launch-btn {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 600;
+      border: 1px solid rgba(167,139,250,.45);
+      background: linear-gradient(135deg, rgba(99,102,241,.22), rgba(217,119,87,.22));
+      color: #f3e8ff; cursor: pointer; transition: transform .15s, border-color .15s, box-shadow .15s;
+    }
+    .voice-launch-btn:hover {
+      border-color: #c4b5fd; box-shadow: 0 0 14px rgba(139,92,246,.35); transform: translateY(-1px);
+    }
+    #mic-btn.is-listening {
+      border-color: #fb7185; color: #fecdd3; background: rgba(244,63,94,.18);
+      animation: micPulse 1.2s ease-in-out infinite;
+    }
+    @keyframes micPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(251,113,133,.45); }
+      50% { box-shadow: 0 0 0 7px rgba(251,113,133,0); }
+    }
+    .voice-modal {
+      position: fixed; inset: 0; z-index: 60;
+      display: none; align-items: center; justify-content: center; padding: 20px;
+      background: radial-gradient(circle at 50% 42%, rgba(49,46,129,.42), rgba(6,8,15,.94) 68%);
+      backdrop-filter: blur(18px);
+    }
+    .voice-modal.open { display: flex; }
+    .voice-card {
+      width: min(520px, 94vw); text-align: center; padding: 28px 26px 24px;
+      border-radius: 26px; background: rgba(15,20,36,.82);
+      border: 1px solid rgba(196,181,253,.22);
+      box-shadow: 0 30px 90px rgba(0,0,0,.72);
+      display: flex; flex-direction: column; align-items: center; gap: 16px;
+    }
+    .voice-top { width: 100%; display: flex; justify-content: space-between; align-items: center; }
+    .voice-state-pill {
+      font-size: 11.5px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase;
+      padding: 4px 12px; border-radius: 999px;
+      background: rgba(99,102,241,.18); color: #c7d2fe; border: 1px solid rgba(129,140,248,.35);
+    }
+    .voice-orb-wrap { position: relative; width: 176px; height: 176px; display: flex; align-items: center; justify-content: center; cursor: pointer; margin: 6px 0; }
+    .voice-ring {
+      position: absolute; inset: 0; border-radius: 50%;
+      border: 1.5px solid rgba(167,139,250,.28); opacity: 0; pointer-events: none;
+    }
+    .voice-orb {
+      width: 122px; height: 122px; border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #f5d0c5, #d97757 38%, #6366f1 78%, #1e1b4b);
+      box-shadow: 0 0 42px rgba(217,119,87,.35), 0 0 65px rgba(99,102,241,.28);
+      display: flex; align-items: center; justify-content: center; gap: 5px;
+      transition: transform .3s ease, box-shadow .3s ease;
+      animation: orbBreathe 3.8s ease-in-out infinite;
+    }
+    @keyframes orbBreathe { 0%,100% { transform: scale(1); } 50% { transform: scale(1.045); } }
+    .voice-card.listening .voice-orb {
+      box-shadow: 0 0 55px rgba(56,189,248,.55), 0 0 90px rgba(217,119,87,.45);
+      transform: scale(1.06);
+    }
+    .voice-card.listening .voice-ring { animation: ringWave 1.8s ease-out infinite; }
+    .voice-card.listening .voice-ring.r2 { animation-delay: .6s; }
+    @keyframes ringWave { 0% { transform: scale(.74); opacity: .7; } 100% { transform: scale(1.18); opacity: 0; } }
+    .voice-card.thinking .voice-orb {
+      background: conic-gradient(from 0deg, #6366f1, #d97757, #38bdf8, #a78bfa, #6366f1);
+      animation: orbSpin 2.2s linear infinite;
+    }
+    @keyframes orbSpin { to { transform: rotate(360deg); } }
+    .eq-bar { width: 5px; height: 14px; border-radius: 999px; background: rgba(255,255,255,.92); transition: height .15s; }
+    .voice-card.listening .eq-bar { animation: eqBounce .7s ease-in-out infinite; }
+    .voice-card.speaking .eq-bar { animation: eqBounce .52s ease-in-out infinite; }
+    .eq-bar:nth-child(2) { animation-delay: .12s; }
+    .eq-bar:nth-child(3) { animation-delay: .24s; }
+    .eq-bar:nth-child(4) { animation-delay: .1s; }
+    .eq-bar:nth-child(5) { animation-delay: .28s; }
+    @keyframes eqBounce { 0%,100% { height: 12px; } 50% { height: 40px; } }
+    .voice-transcript {
+      width: 100%; min-height: 46px; max-height: 92px; overflow-y: auto;
+      font-size: 14px; line-height: 1.48; color: #f8fafc;
+      background: rgba(7,11,22,.62); border: 1px solid rgba(148,163,199,.18);
+      border-radius: 14px; padding: 10px 14px;
+    }
+    .voice-reply {
+      width: 100%; max-height: 82px; overflow-y: auto;
+      font-size: 12.5px; line-height: 1.45; color: #cbd5e1;
+    }
+    .voice-controls { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; width: 100%; }
+    .voice-settings {
+      width: 100%; display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; align-items: center;
+      padding-top: 10px; border-top: 1px solid rgba(148,163,199,.14); font-size: 11.5px; color: var(--muted);
+    }
   </style>
 </head>
 <body>
@@ -284,9 +372,12 @@
         </div>
       </div>
       <form class="composer" onsubmit="sendChat(event)">
-        <button class="btn-sm" id="mic-btn" type="button" title="Speak with microphone" onclick="toggleMic()">&#x1F3A4;</button>
+        <button class="btn-sm" id="mic-btn" type="button" title="Quick dictate with microphone" onclick="toggleMic()">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block;"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+        </button>
         <input id="chat-input" type="text" placeholder="Ask anything, share a goal, or type /read ai.txt ..." autocomplete="off" />
-        <label class="toggle" title="Speak replies aloud"><input type="checkbox" id="voice-toggle" /> Voice</label>
+        <button class="voice-launch-btn" type="button" title="Open interactive Voice Mode" onclick="openVoiceMode()">&#x2726; Voice</button>
+        <label class="toggle" title="Auto-speak replies aloud"><input type="checkbox" id="voice-toggle" /> Speak</label>
         <label class="toggle" title="Draft + self-review + revise (Reflexion)"><input type="checkbox" id="deep-toggle" /> Deep</label>
         <label class="toggle" title="Run Plain Ollama side-by-side"><input type="checkbox" id="compare-toggle" /> Compare</label>
         <button class="btn-primary" id="send-btn" type="submit">Send</button>
@@ -405,6 +496,40 @@
         </div>
       </div>
       <div id="flow-modal-mount"></div>
+    </div>
+  </div>
+
+  <div class="voice-modal" id="voice-modal" onclick="if(event.target===this) closeVoiceMode()">
+    <div class="voice-card" id="voice-card">
+      <div class="voice-top">
+        <span class="voice-state-pill" id="voice-state-pill">Ready</span>
+        <button class="btn-sm" type="button" onclick="closeVoiceMode()">&#x2715; Close</button>
+      </div>
+      <div class="voice-orb-wrap" onclick="voiceOrbAction()" title="Tap orb to speak or stop">
+        <div class="voice-ring"></div>
+        <div class="voice-ring r2"></div>
+        <div class="voice-orb">
+          <div class="eq-bar"></div><div class="eq-bar"></div><div class="eq-bar"></div><div class="eq-bar"></div><div class="eq-bar"></div>
+        </div>
+      </div>
+      <div class="voice-transcript" id="voice-transcript">Tap the orb and start speaking. CogniCore routes, recalls your memory, and answers aloud.</div>
+      <div class="voice-reply" id="voice-reply"></div>
+      <div class="voice-controls">
+        <button class="btn-primary" id="voice-main-btn" type="button" onclick="voiceOrbAction()" style="border-radius:999px;padding:8px 20px;">Start Listening</button>
+        <button class="btn-sm" id="voice-stop-btn" type="button" onclick="stopSpeech()" style="border-radius:999px;">Stop Speech</button>
+        <button class="btn-sm" id="voice-send-now-btn" type="button" onclick="submitVoiceNow()" style="border-radius:999px;display:none;">Send Now</button>
+      </div>
+      <div class="voice-settings">
+        <label class="toggle"><input type="checkbox" id="voice-autosend" checked /> Auto-send</label>
+        <label class="toggle"><input type="checkbox" id="voice-handsfree" /> Hands-free loop</label>
+        <select id="voice-select" class="btn-sm" style="max-width:170px;" title="Choose speaking voice"></select>
+        <select id="voice-rate" class="btn-sm" title="Speech speed">
+          <option value="0.9">0.9&times;</option>
+          <option value="1.0" selected>1.0&times;</option>
+          <option value="1.15">1.15&times;</option>
+          <option value="1.3">1.3&times;</option>
+        </select>
+      </div>
     </div>
   </div>
 
@@ -811,13 +936,27 @@
               g.className = 'fb-btn good'; g.textContent = 'Helpful';
               const b = document.createElement('button');
               b.className = 'fb-btn bad'; b.textContent = 'Needs work';
+              const spk = document.createElement('button');
+              spk.className = 'fb-btn'; spk.textContent = 'Listen';
+              spk.onclick = () => toggleSpeakMessage(spk, full);
               g.onclick = () => sendFeedback(text, full, true, '', ev.episode_id, meta);
               b.onclick = () => openInlineFeedback(bDiv, text, full, ev.episode_id, meta);
-              meta.appendChild(g); meta.appendChild(b);
+              meta.appendChild(g); meta.appendChild(b); meta.appendChild(spk);
               bDiv.appendChild(meta);
             }
             box.scrollTop = box.scrollHeight;
-            if (document.getElementById('voice-toggle')?.checked) speakText(full);
+            if (voiceModalOpen) {
+              document.getElementById('voice-reply').textContent = cleanForSpeech(full).slice(0, 260);
+              speakText(full, () => {
+                if (voiceModalOpen && document.getElementById('voice-handsfree')?.checked) {
+                  setTimeout(() => { if (voiceModalOpen) startVoiceListening(); }, 300);
+                } else {
+                  setVoiceState('idle', 'Ready');
+                }
+              });
+            } else if (document.getElementById('voice-toggle')?.checked) {
+              speakText(full);
+            }
           } else if (ev.type === 'plain_token' && plainTarget) {
             plainFull += ev.text;
             plainTarget.innerHTML = renderMarkdown(plainFull);
@@ -1254,35 +1393,175 @@
     }
 
     let recognition = null;
+    let voiceModalOpen = false;
+    let voiceState = 'idle';
+    let voiceBuffer = '';
+    let activeSpeakBtn = null;
+    let availableVoices = [];
+
+    function populateVoices() {
+      const sel = document.getElementById('voice-select');
+      if (!sel || !('speechSynthesis' in window)) return;
+      availableVoices = window.speechSynthesis.getVoices() || [];
+      const eng = availableVoices.filter(v => /^en/i.test(v.lang));
+      const list = eng.length ? eng : availableVoices;
+      sel.innerHTML = list.length
+        ? list.map((v, i) => `<option value="${esc(v.name)}" ${/aria|jenny|natural|google us/i.test(v.name) || i === 0 ? 'selected' : ''}>${esc(v.name.slice(0, 26))}</option>`).join('')
+        : '<option value="">Default Voice</option>';
+    }
+    if ('speechSynthesis' in window) {
+      populateVoices();
+      window.speechSynthesis.onvoiceschanged = populateVoices;
+    }
+
+    function setVoiceState(state, label) {
+      voiceState = state;
+      const card = document.getElementById('voice-card');
+      const pill = document.getElementById('voice-state-pill');
+      const mBtn = document.getElementById('voice-main-btn');
+      if (card) { card.className = 'voice-card ' + (state === 'idle' ? '' : state); }
+      if (pill) { pill.textContent = label || state; }
+      if (mBtn) {
+        mBtn.textContent = state === 'listening' ? 'Stop Listening' : state === 'speaking' ? 'Interrupt & Speak' : state === 'thinking' ? 'Thinking…' : 'Start Listening';
+      }
+    }
+
+    function openVoiceMode() {
+      voiceModalOpen = true;
+      populateVoices();
+      document.getElementById('voice-modal').classList.add('open');
+      setVoiceState('idle', 'Ready');
+    }
+
+    function closeVoiceMode() {
+      voiceModalOpen = false;
+      stopSpeech();
+      if (recognition) { try { recognition.stop(); } catch (_) {} recognition = null; }
+      document.getElementById('mic-btn')?.classList.remove('is-listening');
+      document.getElementById('voice-modal').classList.remove('open');
+    }
+
+    function voiceOrbAction() {
+      if (voiceState === 'speaking') { stopSpeech(); startVoiceListening(); return; }
+      if (voiceState === 'listening') { if (recognition) recognition.stop(); return; }
+      if (voiceState === 'thinking') return;
+      startVoiceListening();
+    }
+
+    function startVoiceListening() {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) { alert('Speech recognition requires Edge or Chrome.'); return; }
+      stopSpeech();
+      voiceBuffer = '';
+      const trEl = document.getElementById('voice-transcript');
+      const sendNow = document.getElementById('voice-send-now-btn');
+      if (trEl) trEl.textContent = 'Listening… speak naturally.';
+      if (sendNow) sendNow.style.display = 'inline-flex';
+      setVoiceState('listening', 'Listening…');
+
+      recognition = new SR();
+      recognition.lang = 'en-US';
+      recognition.interimResults = true;
+      recognition.continuous = false;
+      recognition.onresult = (e) => {
+        let txt = '';
+        for (let i = 0; i < e.results.length; i++) txt += e.results[i][0].transcript;
+        voiceBuffer = txt.trim();
+        if (trEl) trEl.textContent = voiceBuffer || 'Listening…';
+        document.getElementById('chat-input').value = voiceBuffer;
+      };
+      recognition.onerror = () => { setVoiceState('idle', 'Mic error — tap to retry'); };
+      recognition.onend = () => {
+        recognition = null;
+        if (sendNow) sendNow.style.display = 'none';
+        if (voiceModalOpen && voiceBuffer && document.getElementById('voice-autosend')?.checked) {
+          submitVoiceNow();
+        } else if (voiceState === 'listening') {
+          setVoiceState('idle', 'Ready');
+        }
+      };
+      recognition.start();
+    }
+
+    function submitVoiceNow() {
+      const txt = (voiceBuffer || document.getElementById('chat-input').value || '').trim();
+      if (!txt) return;
+      if (recognition) { try { recognition.stop(); } catch (_) {} recognition = null; }
+      voiceBuffer = '';
+      document.getElementById('chat-input').value = txt;
+      document.getElementById('voice-reply').textContent = '';
+      setVoiceState('thinking', 'Thinking…');
+      sendChat(new Event('submit'));
+    }
+
     function toggleMic() {
       const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (!SR) { alert('Speech recognition is supported in Edge/Chrome.'); return; }
       const micBtn = document.getElementById('mic-btn');
-      if (recognition) { recognition.stop(); recognition = null; micBtn.textContent = '🎤'; return; }
+      if (recognition) { recognition.stop(); recognition = null; micBtn.classList.remove('is-listening'); return; }
       recognition = new SR();
       recognition.lang = 'en-US';
-      micBtn.textContent = '⏹';
+      recognition.interimResults = true;
+      micBtn.classList.add('is-listening');
       recognition.onresult = (e) => {
-        const txt = e.results[0][0].transcript;
-        document.getElementById('chat-input').value = txt;
+        let txt = '';
+        for (let i = 0; i < e.results.length; i++) txt += e.results[i][0].transcript;
+        document.getElementById('chat-input').value = txt.trim();
       };
-      recognition.onend = () => { recognition = null; micBtn.textContent = '🎤'; };
+      recognition.onend = () => { recognition = null; micBtn.classList.remove('is-listening'); };
       recognition.start();
     }
 
-    function speakText(text) {
-      if (!('speechSynthesis' in window)) return;
+    function cleanForSpeech(text) {
+      return (text || '')
+        .replace(/```[\s\S]*?```/g, ' code snippet ')
+        .replace(/\[[^\]]+\.(txt|md|pdf)\]/gi, '')
+        .replace(/[#*`_>|~]/g, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function stopSpeech() {
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      if (activeSpeakBtn) { activeSpeakBtn.textContent = 'Listen'; activeSpeakBtn = null; }
+      if (voiceModalOpen && voiceState === 'speaking') setVoiceState('idle', 'Ready');
+    }
+
+    function toggleSpeakMessage(btn, text) {
+      if (activeSpeakBtn === btn) { stopSpeech(); return; }
+      stopSpeech();
+      activeSpeakBtn = btn;
+      btn.textContent = 'Stop';
+      speakText(text, () => {
+        if (activeSpeakBtn === btn) { btn.textContent = 'Listen'; activeSpeakBtn = null; }
+      });
+    }
+
+    function speakText(text, onEnd) {
+      if (!('speechSynthesis' in window)) { if (onEnd) onEnd(); return; }
       window.speechSynthesis.cancel();
-      const clean = text.replace(/```[\s\S]*?```/g, 'code snippet').replace(/[#*`_\[\]]/g, '');
-      const u = new SpeechSynthesisUtterance(clean.slice(0, 600));
-      u.rate = 1.05;
+      const clean = cleanForSpeech(text).slice(0, 750);
+      if (!clean) { if (onEnd) onEnd(); return; }
+      const u = new SpeechSynthesisUtterance(clean);
+      const chosen = document.getElementById('voice-select')?.value;
+      const vObj = availableVoices.find(v => v.name === chosen);
+      if (vObj) u.voice = vObj;
+      u.rate = parseFloat(document.getElementById('voice-rate')?.value || '1.0');
+      u.onstart = () => { if (voiceModalOpen) setVoiceState('speaking', 'Speaking…'); };
+      u.onend = () => { if (onEnd) onEnd(); };
+      u.onerror = () => { if (onEnd) onEnd(); };
       window.speechSynthesis.speak(u);
     }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && voiceModalOpen) closeVoiceMode();
+    });
 
     buildFlowSvg('flow-inline-mount');
     applyFlowToContainer('flow-inline-mount', null);
     loadStatus().then(() => {
       const tp = new URLSearchParams(window.location.search).get('tab');
+      if (tp === 'voice') { openVoiceMode(); return; }
       if (tp && ['why', 'flow', 'graph', 'memory', 'notes'].includes(tp)) {
         const btn = document.querySelector(`.tab-btn[onclick*="'${tp}'"]`);
         if (btn) showTab(tp, btn);
