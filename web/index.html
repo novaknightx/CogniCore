@@ -1233,6 +1233,12 @@
       if (sel) sel.value = fname;
       startQuizPage();
     }
+    let currentPageQuiz = [];
+    let currentPageQuizFile = '';
+    let currentDrawerQuiz = [];
+    let currentDrawerQuizFile = '';
+    let currentGraphNodes = [];
+
     async function startQuizPage() {
       const fn = document.getElementById('quiz-page-file')?.value;
       const count = parseInt(document.getElementById('quiz-page-count')?.value || '3', 10);
@@ -1247,15 +1253,17 @@
       try {
         const res = await (await fetch('/api/quiz', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({filename:fn,count})})).json();
         const qs = res.questions || [];
+        currentPageQuiz = qs;
+        currentPageQuizFile = fn;
         quizTotalCount = qs.length;
         if (!qs.length) {
           box.innerHTML = '<div class="page-card muted">Could not generate questions from this file.</div>';
         } else {
           if (score) score.innerHTML = `<div class="quiz-score-bar"><span>Quiz from <strong>${esc(fn)}</strong></span><strong id="quiz-score-txt">Score: 0 / ${qs.length}</strong></div>`;
-          box.innerHTML = qs.map((q, qi) => `<div class="quiz-card" data-done="0">
+          box.innerHTML = qs.map((q, qi) => `<div class="quiz-card" data-done="0" data-qi="${qi}">
             <div class="quiz-q">Q${qi+1}. ${esc(q.q)}</div>
             <div style="display:flex;flex-direction:column;gap:7px;">
-              ${q.options.map((opt, oi) => `<button type="button" class="quiz-opt" onclick="answerQuizPage(this, ${oi===q.answer}, ${JSON.stringify(fn)}, ${JSON.stringify(q.q)}, ${JSON.stringify(q.explanation||'')})">${esc(opt)}</button>`).join('')}
+              ${q.options.map((opt, oi) => `<button type="button" class="quiz-opt" data-oi="${oi}" onclick="answerQuizPage(this, ${qi}, ${oi})">${esc(opt)}</button>`).join('')}
             </div>
             <div class="q-res muted" style="font-size:12.5px;"></div>
           </div>`).join('');
@@ -1265,21 +1273,28 @@
       }
       btn.disabled = false; btn.textContent = 'Start quiz';
     }
-    async function answerQuizPage(btn, correct, fname, topic, expl) {
+    async function answerQuizPage(btn, qi, oi) {
       const card = btn.closest('.quiz-card');
-      if (!card || card.dataset.done === '1') return;
+      const q = currentPageQuiz[qi];
+      if (!card || !q || card.dataset.done === '1') return;
       card.dataset.done = '1';
       quizAnsweredCount++;
+      const correct = (oi === q.answer);
+      const expl = q.explanation || '';
       const el = card.querySelector('.q-res');
+      // Highlight correct option even when user misses
+      const correctBtn = card.querySelector(`.quiz-opt[data-oi="${q.answer}"]`);
+      if (correctBtn) correctBtn.classList.add('ok');
       if (correct) {
         quizCorrectCount++;
-        btn.classList.add('ok');
         if (el) el.innerHTML = `<span style="color:var(--good);font-weight:600;">Correct!</span> ${esc(expl)}`;
       } else {
         btn.classList.add('bad');
-        if (el) el.innerHTML = `<span style="color:var(--bad);font-weight:600;">Saved as weak topic for review.</span> ${esc(expl)}`;
-        const j = await (await fetch('/api/quiz/record', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({filename:fname,topic,correct:false})})).json();
-        if (j.state) renderState(j.state);
+        if (el) el.innerHTML = `<span style="color:var(--bad);font-weight:600;">Incorrect — saved as weak topic for review.</span> ${esc(expl)}`;
+        try {
+          const j = await (await fetch('/api/quiz/record', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({filename:currentPageQuizFile,topic:q.q,correct:false})})).json();
+          if (j.state) renderState(j.state);
+        } catch (_) {}
       }
       const stxt = document.getElementById('quiz-score-txt');
       if (stxt) stxt.textContent = `Score: ${quizCorrectCount} / ${quizTotalCount} (${quizAnsweredCount} answered)`;
@@ -1341,6 +1356,7 @@
       (st.lesson_items || []).slice(0, 4).forEach(it => nodes.push({label: it.content, color: '#fbbf24', kind: 'Rule'}));
       (st.fact_items || []).slice(0, 5).forEach(it => nodes.push({label: it.content, color: '#818cf8', kind: 'Fact'}));
       (st.knowledge_files || []).slice(0, 4).forEach(f => nodes.push({label: f, color: '#c084fc', kind: 'Knowledge'}));
+      currentGraphNodes = nodes;
       const cx = 190, cy = 128, r = 92;
       let lines = '', circles = '';
       nodes.forEach((n, i) => {
@@ -1348,9 +1364,14 @@
         const x = cx + Math.cos(ang) * r, y = cy + Math.sin(ang) * r;
         const sl = n.label.length > 13 ? n.label.slice(0, 12) + '…' : n.label;
         lines += `<line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="rgba(148,163,199,.28)" stroke-width="1.2"/>`;
-        circles += `<g style="cursor:pointer" onclick="document.getElementById('graph-detail').innerHTML='<strong>${n.kind}:</strong> '+esc(${JSON.stringify(n.label)})"><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="14" fill="${n.color}" fill-opacity="0.2" stroke="${n.color}" stroke-width="1.5"/><text x="${x.toFixed(1)}" y="${(y+24).toFixed(1)}" text-anchor="middle" fill="#cbd5e1" font-size="8.5">${esc(sl)}</text></g>`;
+        circles += `<g style="cursor:pointer" onclick="showGraphNode(${i})"><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="14" fill="${n.color}" fill-opacity="0.2" stroke="${n.color}" stroke-width="1.5"/><text x="${x.toFixed(1)}" y="${(y+24).toFixed(1)}" text-anchor="middle" fill="#cbd5e1" font-size="8.5">${esc(sl)}</text></g>`;
       });
       wrap.innerHTML = `<svg viewBox="0 0 380 256" style="width:100%;height:245px;">${lines}<circle cx="${cx}" cy="${cy}" r="24" fill="#5eead4" fill-opacity="0.18" stroke="#5eead4" stroke-width="2"/><text x="${cx}" y="${cy+3}" text-anchor="middle" fill="#fff" font-size="9.5" font-weight="700">CogniCore</text>${circles}</svg>`;
+    }
+    function showGraphNode(idx) {
+      const n = currentGraphNodes[idx];
+      const d = document.getElementById('graph-detail');
+      if (n && d) d.innerHTML = `<strong>${esc(n.kind)}:</strong> ${esc(n.label)}`;
     }
 
     // Study Coach Quiz
@@ -1361,20 +1382,28 @@
       try {
         const res = await (await fetch('/api/quiz', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({filename:fn,count:3})})).json();
         const qs = res.questions || [];
+        currentDrawerQuiz = qs;
+        currentDrawerQuizFile = fn;
         box.innerHTML = qs.length ? qs.map((q, qi) => `<div style="background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:8px;margin-bottom:8px;">
           <div style="font-weight:600;margin-bottom:6px;">Q${qi+1}. ${esc(q.q)}</div>
-          <div style="display:flex;flex-direction:column;gap:4px;">${q.options.map((opt, oi) => `<button type="button" class="quick-btn" style="text-align:left;" onclick="answerQuiz(this, ${oi===q.answer}, ${JSON.stringify(fn)}, ${JSON.stringify(q.q)}, ${JSON.stringify(q.explanation||'')})">${esc(opt)}</button>`).join('')}</div>
+          <div style="display:flex;flex-direction:column;gap:4px;">${q.options.map((opt, oi) => `<button type="button" class="quick-btn" style="text-align:left;" onclick="answerQuiz(this, ${qi}, ${oi})">${esc(opt)}</button>`).join('')}</div>
           <div class="q-res muted" style="font-size:11px;margin-top:4px;"></div></div>`).join('') : '<span class="muted">No questions generated.</span>';
       } catch (_) { box.innerHTML = '<span class="muted">Quiz failed.</span>'; }
       btn.disabled = false;
     }
-    async function answerQuiz(btn, correct, fname, topic, expl) {
+    async function answerQuiz(btn, qi, oi) {
+      const q = currentDrawerQuiz[qi];
+      if (!q) return;
+      const correct = (oi === q.answer);
+      const expl = q.explanation || '';
       const el = btn.closest('div').parentElement.querySelector('.q-res');
       if (correct) { btn.style.borderColor = '#34d399'; if (el) el.innerHTML = `<span style="color:#34d399;">Correct!</span> ${esc(expl)}`; }
       else {
         btn.style.borderColor = '#fb7185'; if (el) el.innerHTML = `<span style="color:#fb7185;">Saved for review.</span> ${esc(expl)}`;
-        const j = await (await fetch('/api/quiz/record', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({filename:fname,topic,correct:false})})).json();
-        if (j.state) renderState(j.state);
+        try {
+          const j = await (await fetch('/api/quiz/record', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({filename:currentDrawerQuizFile,topic:q.q,correct:false})})).json();
+          if (j.state) renderState(j.state);
+        } catch (_) {}
       }
     }
 
@@ -1390,16 +1419,19 @@
       try {
         const res = await (await fetch('/api/visual', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({question,answer})})).json();
         if (res.visual?.nodes) {
-          box.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;"><span style="font-size:11px;font-weight:700;color:#5eead4;">VISUAL · ${esc(res.visual.type.toUpperCase())}</span><button type="button" class="btn-sm" onclick="downloadSvg(this, ${JSON.stringify(res.visual.title||'diagram')})">Download SVG</button></div>${renderVisualDiagram(res.visual)}`;
+          box.dataset.vtitle = res.visual.title || 'cognicore_diagram';
+          box.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;"><span style="font-size:11px;font-weight:700;color:#5eead4;">VISUAL · ${esc(res.visual.type.toUpperCase())}</span><button type="button" class="btn-sm" onclick="downloadSvg(this)">Download SVG</button></div>${renderVisualDiagram(res.visual)}`;
           if (btn) btn.textContent = 'Hide Visual';
         }
       } catch (_) { box.innerHTML = '<div class="muted" style="font-size:11.5px;">Visual failed.</div>'; }
       if (btn) btn.disabled = false;
     }
-    function downloadSvg(btn, title) {
-      const svg = btn.closest('.visual-box')?.querySelector('svg'); if (!svg) return;
+    function downloadSvg(btn) {
+      const vbox = btn.closest('.visual-box');
+      const svg = vbox?.querySelector('svg'); if (!svg) return;
+      const title = vbox?.dataset.vtitle || 'cognicore_diagram';
       const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([svg.outerHTML], {type:'image/svg+xml'}));
-      a.download = (title||'cognicore_diagram').toLowerCase().replace(/[^a-z0-9]+/g,'_')+'.svg'; a.click();
+      a.download = title.toLowerCase().replace(/[^a-z0-9]+/g,'_')+'.svg'; a.click();
     }
     function wrapSvgText(s, m) {
       const out = []; let cur = '';
