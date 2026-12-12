@@ -110,17 +110,3 @@ CogniCore/
 ├── main.py                 # Interactive CLI interface
 ├── start_demo.bat          # One-click Windows launcher
 ├── requirements.txt        # requests, pypdf
-├── CogniCore_B14_Final.pptx       # 50-slide final project presentation
-└── CogniCore_Team_Script_B14.pdf  # Equal 4-member team speaker script
-```
-
----
-
-## Team — Batch No. 14 (B.Tech Major Project)
-**Nalla Malla Reddy Engineering College (Autonomous), Dept. of AIML**  
-**Guide / Supervisor:** Mrs. D. Lakshman Babu
-
-- **DUDE ARAVIND** — `23B61A6680`
-- **KOMMU ARAVIND** — `23B61A6689`
-- **V VAMSHI KISHORE** — `23B61A66C1`
-- **Y MEENAKSHI** — `24b65A6604`
