@@ -214,6 +214,7 @@ class CogniCore:
     def generate_quiz(self, filename, count=3):
         """Generate interactive multiple-choice study questions from a local knowledge file."""
         import json as _json
+        import random as _random
         import re as _re
         text = self.knowledge.read_file(filename, max_chars=2400)
         if not text:
@@ -240,22 +241,30 @@ class CogniCore:
                         and isinstance(it.get("answer"), int)
                     ):
                         ans_idx = max(0, min(it["answer"], len(it["options"]) - 1))
+                        opts = [str(o).strip() for o in it["options"][:4]]
+                        correct_text = opts[ans_idx]
+                        _random.shuffle(opts)
+                        new_ans_idx = opts.index(correct_text)
                         valid.append({
                             "q": it["q"].strip(),
-                            "options": [str(o).strip() for o in it["options"][:4]],
-                            "answer": ans_idx,
+                            "options": opts,
+                            "answer": new_ans_idx,
                             "explanation": str(it.get("explanation") or "").strip(),
                         })
                 if valid:
+                    _random.shuffle(valid)
                     return valid[:count]
             except Exception:
                 pass
         lines = [ln.strip() for ln in text.splitlines() if len(ln.strip()) > 20]
         if lines:
+            correct_opt = lines[0][:90]
+            opts = [correct_opt, "None of the concepts in this file apply", "Only cloud APIs are supported", "This topic is unrelated to the notes"]
+            _random.shuffle(opts)
             return [{
                 "q": f"Which statement accurately reflects the notes in {filename}?",
-                "options": [lines[0][:90], "None of the concepts in this file apply", "Only cloud APIs are supported", "This topic is unrelated to the notes"],
-                "answer": 0,
+                "options": opts,
+                "answer": opts.index(correct_opt),
                 "explanation": lines[0][:140],
             }]
         return []
@@ -263,6 +272,7 @@ class CogniCore:
     def generate_visual(self, question, answer=""):
         """Generate a structured visual learning diagram spec (JSON) for inline SVG rendering."""
         import json as _json
+        import random as _random
         import re as _re
         snippet = (answer or "")[:1200]
         prompt = (
