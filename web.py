@@ -296,10 +296,9 @@ def create_app(cos=None):
                 fname = os.path.basename((data.get("filename") or "").strip())
                 topic = (data.get("topic") or "").strip()
                 correct = bool(data.get("correct", True))
-                if not correct and topic:
+                if topic:
                     with lock:
-                        note = f"Weak topic to review in {fname}: {topic[:140]}"
-                        engine.memory.add("fact", note, importance=0.85)
+                        engine.learner.record_quiz(fname, topic, correct)
                 self._send_json({"recorded": True, "state": self._snapshot()})
                 return
 

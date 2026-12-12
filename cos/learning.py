@@ -9,6 +9,10 @@ FACT_START = re.compile(r"^(i|i'm|i am|i've|i have|my)\b", re.I)
 SHORT = re.compile(r"\b(shorter|short|brief|concise|crisp|to the point)\b", re.I)
 LONG = re.compile(r"\b(more detail|in detail|in depth|detailed|elaborate|thorough)\b", re.I)
 PERSIST = re.compile(r"\b(answers|replies|responses|prefer|always|from now|going forward)\b", re.I)
+QUESTION_TOPIC = re.compile(r"^(?:what is|what are|how does|how do|how to|why does|why is|explain|teach me|define|tell me about|difference between)\s+(.+)", re.I)
+EXAMPLE_PREF = re.compile(r"\b(with (?:an? )?example|give (?:me )?(?:an? )?example|real[- ]world example)\b", re.I)
+STEP_PREF = re.compile(r"\b(step[- ]by[- ]step|steps to)\b", re.I)
+BEGINNER_PREF = re.compile(r"\b(beginner|like i am 5|eli5|simple terms|simply)\b", re.I)
 
 
 def detect_style(text):
@@ -63,7 +67,49 @@ class Learner:
                 if 8 < len(s) < 200 and FACT_START.match(s):
                     self.memory.add("fact", s, importance=0.6)
                     learned.append(f"fact: {s}")
+        else:
+            qt = QUESTION_TOPIC.match(text.strip())
+            topic = (qt.group(1) if qt else text.strip()).rstrip(" ?.!")[:80]
+            if len(topic) >= 4:
+                self.memory.add("fact", f"User asked about: {topic}", importance=0.45)
+                learned.append(f"interest: {topic}")
+
+        if EXAMPLE_PREF.search(text) and PERSIST.search(text):
+            self.memory.add("lesson", "General preference -> MUST include a concrete real-world example.", importance=0.88)
+            learned.append("pref: examples")
+        if STEP_PREF.search(text) and PERSIST.search(text):
+            self.memory.add("lesson", "General preference -> MUST explain step by step.", importance=0.88)
+            learned.append("pref: step-by-step")
+        if BEGINNER_PREF.search(text) and PERSIST.search(text):
+            self.memory.add("lesson", "General preference -> MUST use simple beginner-friendly terms.", importance=0.88)
+            learned.append("pref: beginner-friendly")
         return learned
+
+    def record_quiz(self, filename, topic, correct):
+        """Learn from quiz outcomes: track score in profile, reinforce mastery, turn misses into lessons."""
+        prof = self.memory.get_profile()
+        try:
+            total = int(prof.get("quiz_total", "0")) + 1
+            right = int(prof.get("quiz_correct", "0")) + (1 if correct else 0)
+        except ValueError:
+            total, right = 1, (1 if correct else 0)
+        pct = round((right / total) * 100)
+        self.memory.set_profile("quiz_total", str(total))
+        self.memory.set_profile("quiz_correct", str(right))
+        self.memory.set_profile("quiz_accuracy", f"{right}/{total} ({pct}%)")
+
+        clean_topic = (topic or "").strip()[:120]
+        if not clean_topic:
+            return
+        if correct:
+            self.memory.add("fact", f"Mastered topic in {filename}: {clean_topic}", importance=0.6)
+        else:
+            self.memory.add("fact", f"Weak topic to review in {filename}: {clean_topic}", importance=0.85)
+            self.memory.add(
+                "lesson",
+                f"Topic '{clean_topic[:70]}' -> MUST explain simply with a concrete example because user missed it in a quiz.",
+                importance=0.92,
+            )
 
     def feedback(self, episode_id, question, answer, good, reason=""):
         if good:

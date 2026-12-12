@@ -1287,15 +1287,15 @@
       if (correctBtn) correctBtn.classList.add('ok');
       if (correct) {
         quizCorrectCount++;
-        if (el) el.innerHTML = `<span style="color:var(--good);font-weight:600;">Correct!</span> ${esc(expl)}`;
+        if (el) el.innerHTML = `<span style="color:var(--good);font-weight:600;">Correct! Mastery saved.</span> ${esc(expl)}`;
       } else {
         btn.classList.add('bad');
-        if (el) el.innerHTML = `<span style="color:var(--bad);font-weight:600;">Incorrect — saved as weak topic for review.</span> ${esc(expl)}`;
-        try {
-          const j = await (await fetch('/api/quiz/record', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({filename:currentPageQuizFile,topic:q.q,correct:false})})).json();
-          if (j.state) renderState(j.state);
-        } catch (_) {}
+        if (el) el.innerHTML = `<span style="color:var(--bad);font-weight:600;">Incorrect — saved as weak topic &amp; lesson.</span> ${esc(expl)}`;
       }
+      try {
+        const j = await (await fetch('/api/quiz/record', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({filename:currentPageQuizFile,topic:q.q,correct})})).json();
+        if (j.state) renderState(j.state);
+      } catch (_) {}
       const stxt = document.getElementById('quiz-score-txt');
       if (stxt) stxt.textContent = `Score: ${quizCorrectCount} / ${quizTotalCount} (${quizAnsweredCount} answered)`;
     }
@@ -1397,14 +1397,12 @@
       const correct = (oi === q.answer);
       const expl = q.explanation || '';
       const el = btn.closest('div').parentElement.querySelector('.q-res');
-      if (correct) { btn.style.borderColor = '#34d399'; if (el) el.innerHTML = `<span style="color:#34d399;">Correct!</span> ${esc(expl)}`; }
-      else {
-        btn.style.borderColor = '#fb7185'; if (el) el.innerHTML = `<span style="color:#fb7185;">Saved for review.</span> ${esc(expl)}`;
-        try {
-          const j = await (await fetch('/api/quiz/record', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({filename:currentDrawerQuizFile,topic:q.q,correct:false})})).json();
-          if (j.state) renderState(j.state);
-        } catch (_) {}
-      }
+      if (correct) { btn.style.borderColor = '#34d399'; if (el) el.innerHTML = `<span style="color:#34d399;">Correct! Mastery saved.</span> ${esc(expl)}`; }
+      else { btn.style.borderColor = '#fb7185'; if (el) el.innerHTML = `<span style="color:#fb7185;">Saved as weak topic &amp; lesson.</span> ${esc(expl)}`; }
+      try {
+        const j = await (await fetch('/api/quiz/record', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({filename:currentDrawerQuizFile,topic:q.q,correct})})).json();
+        if (j.state) renderState(j.state);
+      } catch (_) {}
     }
 
     // Visual Learning Diagrams
