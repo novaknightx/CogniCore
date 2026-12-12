@@ -10,6 +10,7 @@ data/cognitiveos.db-journal
 data/memory.db
 data/kb_cache.json
 data/router_cache.json
+data/provider_config.json
 
 # Temp rendered slide exports & intermediate HTML
 docs/ppt_assets/rendered_slides/

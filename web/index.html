@@ -521,9 +521,14 @@
       </button>
     </div>
     <div style="flex:1;"></div>
-    <div class="local-card" onclick="openInspector('notes')" title="Open details">
-      <div class="local-top"><span class="local-dot"></span> Runs on your computer</div>
-      <div class="local-sub" id="local-model-label">qwen3:1.7b</div>
+    <div class="local-card" onclick="openModelModal()" title="Switch model or add API key">
+      <div class="local-top" style="justify-content:space-between;">
+        <span style="display:inline-flex;align-items:center;gap:7px;"><span class="local-dot" id="local-dot"></span> <span id="local-provider-label">Runs on your computer</span></span>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:3px;">
+        <span class="local-sub" id="local-model-label" style="margin-top:0;">qwen3:1.7b</span>
+        <span style="font-size:10.5px;color:var(--mint);font-weight:600;">Change model</span>
+      </div>
     </div>
   </aside>
 
@@ -755,6 +760,51 @@
     </div>
   </div>
 
+  <!-- Model & Provider Settings Modal -->
+  <div class="voice-modal" id="model-modal" onclick="if(event.target===this) closeModelModal()">
+    <div class="voice-card" style="text-align:left;align-items:stretch;width:min(460px,94vw);gap:12px;">
+      <div class="voice-top">
+        <span class="voice-state-pill">Model &amp; Provider</span>
+        <button class="btn-sm" type="button" onclick="closeModelModal()">&#x2715; Close</button>
+      </div>
+      <div class="form-col" style="gap:10px;">
+        <div>
+          <label class="muted" style="font-size:11.5px;display:block;margin-bottom:4px;">Provider</label>
+          <select id="prov-select" class="btn-sm" style="width:100%;height:36px;" onchange="onProviderChange()">
+            <option value="ollama">Local — Ollama (Runs on your computer)</option>
+            <option value="openai">OpenAI / Compatible (Groq, OpenRouter, DeepSeek…)</option>
+            <option value="gemini">Google Gemini API</option>
+          </select>
+        </div>
+        <div id="prov-local-wrap">
+          <label class="muted" style="font-size:11.5px;display:block;margin-bottom:4px;">Installed Local Model</label>
+          <select id="prov-local-model" class="btn-sm" style="width:100%;height:36px;"></select>
+        </div>
+        <div id="prov-cloud-wrap" style="display:none;flex-direction:column;gap:9px;">
+          <div>
+            <label class="muted" style="font-size:11.5px;display:block;margin-bottom:4px;">Model Name</label>
+            <input id="prov-cloud-model" placeholder="e.g. gpt-4o-mini or gemini-2.0-flash" />
+          </div>
+          <div id="prov-base-wrap">
+            <label class="muted" style="font-size:11.5px;display:block;margin-bottom:4px;">Base URL (optional — for Groq / OpenRouter)</label>
+            <input id="prov-base-url" placeholder="https://api.openai.com/v1" />
+          </div>
+          <div>
+            <label class="muted" style="font-size:11.5px;display:flex;justify-content:space-between;margin-bottom:4px;">
+              <span>API Key</span><span id="prov-key-status" style="color:var(--mint);"></span>
+            </label>
+            <input id="prov-api-key" type="password" placeholder="Paste API key (stored locally only)" />
+          </div>
+        </div>
+        <div class="muted" style="font-size:11px;line-height:1.4;">API keys are saved locally in <code>data/provider_config.json</code> (git-ignored) and never sent back in plaintext. Local embeddings remain on Ollama when available.</div>
+        <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:4px;">
+          <button type="button" class="btn-sm btn-danger" id="prov-clear-btn" style="display:none;" onclick="saveProvider(true)">Clear Key</button>
+          <button type="button" class="send-btn" style="width:auto;padding:0 18px;font-size:13px;" onclick="saveProvider(false)">Save &amp; Apply</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Claude-Inspired Interactive Voice Mode Modal -->
   <div class="voice-modal" id="voice-modal" onclick="if(event.target===this) closeVoiceMode()">
     <div class="voice-card" id="voice-card">
@@ -942,7 +992,13 @@
 
     function renderState(st) {
       if (!st) return;
+      const pLabel = st.provider === 'openai' ? 'Cloud API (OpenAI)' : st.provider === 'gemini' ? 'Cloud API (Gemini)' : 'Runs on your computer';
+      const plEl = document.getElementById('local-provider-label');
+      if (plEl) plEl.textContent = pLabel;
+      const dotEl = document.getElementById('local-dot');
+      if (dotEl) dotEl.style.background = st.provider === 'ollama' ? 'var(--good)' : 'var(--accent)';
       document.getElementById('local-model-label').textContent = `${st.model}`;
+      window.__lastProviderState = st;
       const prof = st.profile || {};
       const pKeys = Object.keys(prof);
       document.getElementById('profile-box').innerHTML = pKeys.length
@@ -1577,7 +1633,50 @@
       u.onend = () => { if(onEnd) onEnd(); }; u.onerror = () => { if(onEnd) onEnd(); };
       window.speechSynthesis.speak(u);
     }
-    document.addEventListener('keydown', (e) => { if (e.key==='Escape' && voiceModalOpen) closeVoiceMode(); });
+    // Model & Provider Switcher
+    function openModelModal() {
+      const st = window.__lastProviderState || {};
+      const sel = document.getElementById('prov-select');
+      sel.value = st.provider || 'ollama';
+      const lSel = document.getElementById('prov-local-model');
+      const lModels = (st.local_models && st.local_models.length) ? st.local_models : [st.model || 'qwen3:1.7b'];
+      lSel.innerHTML = lModels.map(m => `<option value="${esc(m)}" ${m === st.model ? 'selected' : ''}>${esc(m)}</option>`).join('');
+      document.getElementById('prov-cloud-model').value = st.provider === 'ollama' ? '' : (st.model || '');
+      document.getElementById('prov-base-url').value = st.base_url || '';
+      document.getElementById('prov-api-key').value = '';
+      document.getElementById('prov-key-status').textContent = st.has_key ? 'Key saved ✓' : '';
+      document.getElementById('prov-clear-btn').style.display = st.has_key ? 'inline-flex' : 'none';
+      onProviderChange();
+      document.getElementById('model-modal').classList.add('open');
+    }
+    function closeModelModal() { document.getElementById('model-modal').classList.remove('open'); }
+    function onProviderChange() {
+      const p = document.getElementById('prov-select').value;
+      document.getElementById('prov-local-wrap').style.display = p === 'ollama' ? 'block' : 'none';
+      document.getElementById('prov-cloud-wrap').style.display = p === 'ollama' ? 'none' : 'flex';
+      document.getElementById('prov-base-wrap').style.display = p === 'openai' ? 'block' : 'none';
+      const cm = document.getElementById('prov-cloud-model');
+      if (p === 'gemini' && !cm.value) cm.placeholder = 'e.g. gemini-2.0-flash';
+      if (p === 'openai' && !cm.value) cm.placeholder = 'e.g. gpt-4o-mini or llama-3.3-70b-versatile';
+    }
+    async function saveProvider(clearKey) {
+      const provider = document.getElementById('prov-select').value;
+      const model = provider === 'ollama'
+        ? document.getElementById('prov-local-model').value
+        : document.getElementById('prov-cloud-model').value.trim();
+      const base_url = document.getElementById('prov-base-url').value.trim();
+      const api_key = document.getElementById('prov-api-key').value.trim();
+      if (!model) { alert('Please enter a model name.'); return; }
+      const r = await fetch('/api/provider', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({provider, model, base_url, api_key, clear_key: !!clearKey})
+      });
+      const res = await r.json();
+      if (res.state) { renderState(res.state); closeModelModal(); }
+      else alert(res.error || 'Failed to save model settings');
+    }
+
+    document.addEventListener('keydown', (e) => { if (e.key==='Escape') { if (voiceModalOpen) closeVoiceMode(); closeModelModal(); } });
 
     buildFlowSvg('flow-inline-mount');
     animateFlow(null);

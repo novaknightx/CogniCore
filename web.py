@@ -34,6 +34,24 @@ def create_app(cos=None):
     engine = cos or CogniCore()
     lock = threading.Lock()
     sem_on = engine.semantic_memory()
+    cfg_path = os.path.join(ROOT, "data", "provider_config.json")
+
+    def _load_provider_cfg():
+        if not os.path.exists(cfg_path):
+            return
+        try:
+            with open(cfg_path, "r", encoding="utf-8") as f:
+                c = json.load(f)
+            engine.llm.configure(
+                provider=c.get("provider", "ollama"),
+                model=c.get("model") or engine.llm.model,
+                api_key=c.get("api_key", ""),
+                base_url=c.get("base_url", ""),
+            )
+        except Exception:
+            pass
+
+    _load_provider_cfg()
 
     class Handler(BaseHTTPRequestHandler):
         protocol_version = "HTTP/1.1"
@@ -63,6 +81,10 @@ def create_app(cos=None):
             )
             return {
                 "model": engine.llm.model,
+                "provider": engine.llm.provider,
+                "has_key": bool(engine.llm.api_key),
+                "base_url": engine.llm.base_url,
+                "local_models": engine.llm.list_local_models(),
                 "embed_model": engine.llm.embed_model,
                 "semantic_memory": sem_on,
                 "profile": engine.memory.get_profile(),
@@ -313,6 +335,28 @@ def create_app(cos=None):
                 with lock:
                     visual = engine.generate_visual(q, a)
                 self._send_json({"visual": visual})
+                return
+
+            if self.path == "/api/provider":
+                provider = (data.get("provider") or "ollama").strip().lower()
+                model = (data.get("model") or "").strip()
+                base_url = (data.get("base_url") or "").strip()
+                api_key = data.get("api_key")
+                if provider not in ("ollama", "openai", "gemini"):
+                    self._send_json({"error": "Unsupported provider"}, 400)
+                    return
+                if not model:
+                    self._send_json({"error": "Model name is required"}, 400)
+                    return
+                with lock:
+                    new_key = engine.llm.api_key if (api_key is None or api_key == "") else str(api_key).strip()
+                    if data.get("clear_key"):
+                        new_key = ""
+                    engine.llm.configure(provider=provider, model=model, api_key=new_key, base_url=base_url)
+                    os.makedirs(os.path.dirname(cfg_path), exist_ok=True)
+                    with open(cfg_path, "w", encoding="utf-8") as f:
+                        json.dump({"provider": provider, "model": model, "api_key": new_key, "base_url": base_url}, f, indent=2)
+                self._send_json({"saved": True, "state": self._snapshot()})
                 return
 
             if self.path == "/api/forget":
