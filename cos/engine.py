@@ -260,6 +260,71 @@ class CogniCore:
             }]
         return []
 
+    def generate_visual(self, question, answer=""):
+        """Generate a structured visual learning diagram spec (JSON) for inline SVG rendering."""
+        import json as _json
+        import re as _re
+        snippet = (answer or "")[:1200]
+        prompt = (
+            "Create a clear, concise educational diagram specification to help a student visually understand this topic.\n"
+            f"QUESTION: {question}\n"
+            f"ANSWER: {snippet}\n\n"
+            "Return ONLY a valid JSON object with keys:\n"
+            '- "title": short diagram title (max 6 words)\n'
+            '- "type": "flow" (for processes/how it works), "steps" (for roadmaps/algorithms), or "compare" (for A vs B)\n'
+            '- "nodes": array of 3 to 5 objects, each with "label" (2-4 words) and "detail" (short 4-9 word explanation)\n'
+            "JSON:"
+        )
+        raw = self.llm.complete([{"role": "user", "content": prompt + " /no_think"}], max_tokens=360)
+        match = _re.search(r"\{.*\}", raw, _re.S)
+        if match:
+            try:
+                obj = _json.loads(match.group(0))
+                nodes = obj.get("nodes") or []
+                if isinstance(nodes, list) and len(nodes) >= 2:
+                    clean_nodes = []
+                    for n in nodes[:5]:
+                        if isinstance(n, dict) and n.get("label"):
+                            clean_nodes.append({
+                                "label": str(n["label"]).strip()[:36],
+                                "detail": str(n.get("detail") or "").strip()[:72],
+                            })
+                    if len(clean_nodes) >= 2:
+                        dtype = str(obj.get("type") or "flow").lower()
+                        if dtype not in ("flow", "steps", "compare"):
+                            dtype = "flow"
+                        return {
+                            "title": str(obj.get("title") or question)[:54].strip(),
+                            "type": dtype,
+                            "nodes": clean_nodes,
+                        }
+            except Exception:
+                pass
+        # Deterministic fallback built from answer bullets/sentences so visual mode never fails
+        lines = [
+            _re.sub(r"^[\s\-*#\d.)]+", "", ln).strip()
+            for ln in (answer or "").splitlines()
+        ]
+        lines = [ln for ln in lines if len(ln) > 12]
+        if len(lines) < 2:
+            lines = [s.strip() for s in _re.split(r"(?<=[.!?])\s+", answer or question) if len(s.strip()) > 10]
+        nodes = []
+        for ln in lines[:4]:
+            clean = _re.sub(r"[*`]", "", ln)
+            parts = clean.split(":", 1)
+            if len(parts) == 2 and len(parts[0]) <= 34:
+                nodes.append({"label": parts[0].strip()[:34], "detail": parts[1].strip()[:70]})
+            else:
+                words = clean.split()
+                nodes.append({"label": " ".join(words[:3])[:34], "detail": clean[:70]})
+        if len(nodes) < 2:
+            nodes = [
+                {"label": "Question", "detail": question[:68]},
+                {"label": "Core Concept", "detail": (answer or "Key takeaway")[:68]},
+            ]
+        dtype = "compare" if " vs " in question.lower() or "difference" in question.lower() else "flow"
+        return {"title": question[:50].strip(), "type": dtype, "nodes": nodes}
+
 
 # Backward-compatible alias
 CognitiveOS = CogniCore

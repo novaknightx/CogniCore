@@ -303,6 +303,17 @@ def create_app(cos=None):
                 self._send_json({"recorded": True, "state": self._snapshot()})
                 return
 
+            if self.path == "/api/visual":
+                q = (data.get("question") or "").strip()
+                a = (data.get("answer") or "").strip()
+                if not q:
+                    self._send_json({"error": "Missing question"}, 400)
+                    return
+                with lock:
+                    visual = engine.generate_visual(q, a)
+                self._send_json({"visual": visual})
+                return
+
             if self.path == "/api/forget":
                 with lock:
                     engine.memory.clear()

@@ -378,6 +378,7 @@
         <input id="chat-input" type="text" placeholder="Ask anything, share a goal, or type /read ai.txt ..." autocomplete="off" />
         <button class="voice-launch-btn" type="button" title="Open interactive Voice Mode" onclick="openVoiceMode()">&#x2726; Voice</button>
         <label class="toggle" title="Auto-speak replies aloud"><input type="checkbox" id="voice-toggle" /> Speak</label>
+        <label class="toggle" title="Generate visual SVG diagram for every answer"><input type="checkbox" id="visual-toggle" /> Visual</label>
         <label class="toggle" title="Draft + self-review + revise (Reflexion)"><input type="checkbox" id="deep-toggle" /> Deep</label>
         <label class="toggle" title="Run Plain Ollama side-by-side"><input type="checkbox" id="compare-toggle" /> Compare</label>
         <button class="btn-primary" id="send-btn" type="submit">Send</button>
@@ -939,10 +940,16 @@
               const spk = document.createElement('button');
               spk.className = 'fb-btn'; spk.textContent = 'Listen';
               spk.onclick = () => toggleSpeakMessage(spk, full);
+              const vis = document.createElement('button');
+              vis.className = 'fb-btn'; vis.textContent = 'Visual';
+              vis.onclick = () => loadVisualForMessage(bDiv, text, full, vis);
               g.onclick = () => sendFeedback(text, full, true, '', ev.episode_id, meta);
               b.onclick = () => openInlineFeedback(bDiv, text, full, ev.episode_id, meta);
-              meta.appendChild(g); meta.appendChild(b); meta.appendChild(spk);
+              meta.appendChild(g); meta.appendChild(b); meta.appendChild(spk); meta.appendChild(vis);
               bDiv.appendChild(meta);
+              if (document.getElementById('visual-toggle')?.checked) {
+                loadVisualForMessage(bDiv, text, full, vis);
+              }
             }
             box.scrollTop = box.scrollHeight;
             if (voiceModalOpen) {
@@ -1551,6 +1558,124 @@
       u.onend = () => { if (onEnd) onEnd(); };
       u.onerror = () => { if (onEnd) onEnd(); };
       window.speechSynthesis.speak(u);
+    }
+
+    async function loadVisualForMessage(bDiv, question, answer, btn) {
+      const existing = bDiv.querySelector('.visual-box');
+      if (existing) { existing.remove(); if (btn) btn.textContent = 'Visual'; return; }
+      if (btn) { btn.disabled = true; btn.textContent = 'Drawing…'; }
+      const box = document.createElement('div');
+      box.className = 'visual-box';
+      box.style.cssText = 'margin-top:10px;padding:10px;background:#070b15;border:1px solid rgba(56,189,248,.35);border-radius:11px;';
+      box.innerHTML = '<div class="muted" style="font-size:11.5px;">Generating visual diagram locally with qwen3:1.7b…</div>';
+      bDiv.appendChild(box);
+      try {
+        const r = await fetch('/api/visual', {
+          method: 'POST', headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({question, answer})
+        });
+        const res = await r.json();
+        if (res.visual && Array.isArray(res.visual.nodes)) {
+          const svgStr = renderVisualDiagram(res.visual);
+          box.innerHTML = `
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:8px;">
+              <span style="font-size:11.5px;font-weight:700;color:#7dd3fc;">VISUAL GUIDE · ${esc(res.visual.type.toUpperCase())}</span>
+              <button type="button" class="btn-sm" style="padding:2px 8px;font-size:10.5px;" onclick="downloadSvg(this, ${JSON.stringify(res.visual.title || 'diagram')})">Download SVG</button>
+            </div>
+            <div class="svg-slot">${svgStr}</div>`;
+          if (btn) btn.textContent = 'Hide Visual';
+        } else {
+          box.innerHTML = '<div class="muted" style="font-size:11.5px;">Could not generate diagram.</div>';
+          if (btn) btn.textContent = 'Visual';
+        }
+      } catch (e) {
+        box.innerHTML = '<div class="muted" style="font-size:11.5px;">Visual request failed.</div>';
+        if (btn) btn.textContent = 'Visual';
+      }
+      if (btn) btn.disabled = false;
+      const msgs = document.getElementById('messages');
+      if (msgs) msgs.scrollTop = msgs.scrollHeight;
+    }
+
+    function downloadSvg(btn, title) {
+      const svg = btn.closest('.visual-box')?.querySelector('svg');
+      if (!svg) return;
+      const blob = new Blob([svg.outerHTML], {type: 'image/svg+xml;charset=utf-8'});
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = (title || 'cognicore_diagram').toLowerCase().replace(/[^a-z0-9]+/g, '_') + '.svg';
+      a.click();
+      URL.revokeObjectURL(a.href);
+    }
+
+    function wrapSvgText(str, maxChars) {
+      const words = String(str || '').split(/\s+/);
+      const lines = [];
+      let cur = '';
+      for (const w of words) {
+        if ((cur + ' ' + w).trim().length <= maxChars) cur = (cur + ' ' + w).trim();
+        else { if (cur) lines.push(cur); cur = w; }
+      }
+      if (cur) lines.push(cur);
+      return lines.slice(0, 2);
+    }
+
+    function renderVisualDiagram(spec) {
+      const colors = ['#38bdf8', '#818cf8', '#34d399', '#fbbf24', '#f472b6'];
+      const nodes = spec.nodes || [];
+      const title = esc(spec.title || 'Concept Diagram');
+      const dtype = spec.type || 'flow';
+
+      if (dtype === 'compare') {
+        const w = 660, cardW = 290, gap = 36, rowH = 74;
+        const rows = Math.ceil(nodes.length / 2);
+        const h = 58 + rows * (rowH + 14);
+        let body = '';
+        nodes.forEach((n, i) => {
+          const col = i % 2, row = Math.floor(i / 2);
+          const x = 22 + col * (cardW + gap), y = 46 + row * (rowH + 14);
+          const c = colors[i % colors.length];
+          const dl = wrapSvgText(n.detail, 38).map((ln, li) => `<text x="${x+14}" y="${y+44+li*14}" fill="#cbd5e1" font-size="11">${esc(ln)}</text>`).join('');
+          body += `<rect x="${x}" y="${y}" width="${cardW}" height="${rowH}" rx="10" fill="#0f172a" stroke="${c}" stroke-width="1.6"/>
+            <text x="${x+14}" y="${y+24}" fill="${c}" font-size="12.5" font-weight="700">${esc(n.label)}</text>${dl}`;
+        });
+        return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" style="width:100%;height:auto;display:block;border-radius:8px;background:#070b15;">
+          <text x="${w/2}" y="27" text-anchor="middle" fill="#f8fafc" font-size="14" font-weight="700">${title}</text>${body}</svg>`;
+      }
+
+      if (dtype === 'steps') {
+        const w = 660, h = 56 + nodes.length * 64;
+        let body = '';
+        nodes.forEach((n, i) => {
+          const y = 44 + i * 64, c = colors[i % colors.length];
+          body += `<circle cx="42" cy="${y+24}" r="16" fill="${c}" fill-opacity="0.2" stroke="${c}" stroke-width="1.8"/>
+            <text x="42" y="${y+28}" text-anchor="middle" fill="${c}" font-size="12" font-weight="800">${i+1}</text>
+            ${i < nodes.length - 1 ? `<line x1="42" y1="${y+40}" x2="42" y2="${y+72}" stroke="#475569" stroke-width="1.8" stroke-dasharray="3 3"/>` : ''}
+            <rect x="74" y="${y+2}" width="564" height="46" rx="9" fill="#0f172a" stroke="${c}" stroke-opacity="0.6" stroke-width="1.3"/>
+            <text x="90" y="${y+22}" fill="#f8fafc" font-size="12.5" font-weight="700">${esc(n.label)}</text>
+            <text x="90" y="${y+38}" fill="#cbd5e1" font-size="11">${esc(n.detail)}</text>`;
+        });
+        return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" style="width:100%;height:auto;display:block;border-radius:8px;background:#070b15;">
+          <text x="${w/2}" y="26" text-anchor="middle" fill="#f8fafc" font-size="14" font-weight="700">${title}</text>${body}</svg>`;
+      }
+
+      // Default: horizontal flow
+      const nCount = nodes.length;
+      const boxW = Math.floor((630 - (nCount - 1) * 26) / nCount);
+      const w = 660, h = 162;
+      let body = '';
+      nodes.forEach((n, i) => {
+        const x = 15 + i * (boxW + 26), y = 48, c = colors[i % colors.length];
+        const ll = wrapSvgText(n.label, Math.max(10, Math.floor(boxW / 7.5))).map((ln, li) => `<text x="${x+boxW/2}" y="${y+28+li*14}" text-anchor="middle" fill="${c}" font-size="11.5" font-weight="700">${esc(ln)}</text>`).join('');
+        const dl = wrapSvgText(n.detail, Math.max(12, Math.floor(boxW / 6.5))).map((ln, li) => `<text x="${x+boxW/2}" y="${y+64+li*13}" text-anchor="middle" fill="#cbd5e1" font-size="10">${esc(ln)}</text>`).join('');
+        body += `<rect x="${x}" y="${y}" width="${boxW}" height="96" rx="10" fill="#0f172a" stroke="${c}" stroke-width="1.6"/>${ll}${dl}`;
+        if (i < nCount - 1) {
+          const ax = x + boxW + 4;
+          body += `<line x1="${ax}" y1="${y+48}" x2="${ax+16}" y2="${y+48}" stroke="#38bdf8" stroke-width="2"/><polygon points="${ax+14},${y+43} ${ax+21},${y+48} ${ax+14},${y+53}" fill="#38bdf8"/>`;
+        }
+      });
+      return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" style="width:100%;height:auto;display:block;border-radius:8px;background:#070b15;">
+        <text x="${w/2}" y="27" text-anchor="middle" fill="#f8fafc" font-size="14" font-weight="700">${title}</text>${body}</svg>`;
     }
 
     document.addEventListener('keydown', (e) => {

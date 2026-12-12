@@ -253,6 +253,16 @@ class CogniCoreTests(unittest.TestCase):
             rec_res = json.loads(opener.open(req_rec).read().decode("utf-8"))
             self.assertTrue(rec_res["recorded"])
             self.assertTrue(any("Gradient clipping" in f for f in rec_res["state"]["facts"]))
+
+            req_vis = urllib.request.Request(
+                base + "/api/visual",
+                data=json.dumps({"question": "How does gradient descent work?", "answer": "1. Initialize weights. 2. Compute loss. 3. Update weights."}).encode("utf-8"),
+                headers={"Content-Type": "application/json"},
+                method="POST",
+            )
+            vis_res = json.loads(opener.open(req_vis).read().decode("utf-8"))
+            self.assertIn("visual", vis_res)
+            self.assertGreaterEqual(len(vis_res["visual"]["nodes"]), 2)
         finally:
             srv.shutdown()
             srv.server_close()
