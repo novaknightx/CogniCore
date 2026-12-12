@@ -771,9 +771,8 @@
         <div>
           <label class="muted" style="font-size:11.5px;display:block;margin-bottom:4px;">Provider</label>
           <select id="prov-select" class="btn-sm" style="width:100%;height:36px;" onchange="onProviderChange()">
-            <option value="ollama">Local — Ollama (Runs on your computer)</option>
-            <option value="openai">OpenAI / Compatible (Groq, OpenRouter, DeepSeek…)</option>
-            <option value="gemini">Google Gemini API</option>
+            <option value="ollama">Local — Ollama</option>
+            <option value="custom">Custom API (OpenAI-compatible endpoint)</option>
           </select>
         </div>
         <div id="prov-local-wrap">
@@ -781,13 +780,13 @@
           <select id="prov-local-model" class="btn-sm" style="width:100%;height:36px;"></select>
         </div>
         <div id="prov-cloud-wrap" style="display:none;flex-direction:column;gap:9px;">
+          <div id="prov-base-wrap">
+            <label class="muted" style="font-size:11.5px;display:block;margin-bottom:4px;">API Base URL</label>
+            <input id="prov-base-url" placeholder="https://api.example.com/v1" />
+          </div>
           <div>
             <label class="muted" style="font-size:11.5px;display:block;margin-bottom:4px;">Model Name</label>
-            <input id="prov-cloud-model" placeholder="e.g. gpt-4o-mini or gemini-2.0-flash" />
-          </div>
-          <div id="prov-base-wrap">
-            <label class="muted" style="font-size:11.5px;display:block;margin-bottom:4px;">Base URL (optional — for Groq / OpenRouter)</label>
-            <input id="prov-base-url" placeholder="https://api.openai.com/v1" />
+            <input id="prov-cloud-model" placeholder="Enter any model ID" />
           </div>
           <div>
             <label class="muted" style="font-size:11.5px;display:flex;justify-content:space-between;margin-bottom:4px;">
@@ -992,7 +991,7 @@
 
     function renderState(st) {
       if (!st) return;
-      const pLabel = st.provider === 'openai' ? 'Cloud API (OpenAI)' : st.provider === 'gemini' ? 'Cloud API (Gemini)' : 'Runs on your computer';
+      const pLabel = st.provider === 'ollama' || !st.provider ? 'Runs on your computer' : 'Custom API';
       const plEl = document.getElementById('local-provider-label');
       if (plEl) plEl.textContent = pLabel;
       const dotEl = document.getElementById('local-dot');
@@ -1637,7 +1636,7 @@
     function openModelModal() {
       const st = window.__lastProviderState || {};
       const sel = document.getElementById('prov-select');
-      sel.value = st.provider || 'ollama';
+      sel.value = (st.provider && st.provider !== 'ollama') ? 'custom' : 'ollama';
       const lSel = document.getElementById('prov-local-model');
       const lModels = (st.local_models && st.local_models.length) ? st.local_models : [st.model || 'qwen3:1.7b'];
       lSel.innerHTML = lModels.map(m => `<option value="${esc(m)}" ${m === st.model ? 'selected' : ''}>${esc(m)}</option>`).join('');
@@ -1654,10 +1653,7 @@
       const p = document.getElementById('prov-select').value;
       document.getElementById('prov-local-wrap').style.display = p === 'ollama' ? 'block' : 'none';
       document.getElementById('prov-cloud-wrap').style.display = p === 'ollama' ? 'none' : 'flex';
-      document.getElementById('prov-base-wrap').style.display = p === 'openai' ? 'block' : 'none';
-      const cm = document.getElementById('prov-cloud-model');
-      if (p === 'gemini' && !cm.value) cm.placeholder = 'e.g. gemini-2.0-flash';
-      if (p === 'openai' && !cm.value) cm.placeholder = 'e.g. gpt-4o-mini or llama-3.3-70b-versatile';
+      document.getElementById('prov-base-wrap').style.display = p === 'ollama' ? 'none' : 'block';
     }
     async function saveProvider(clearKey) {
       const provider = document.getElementById('prov-select').value;

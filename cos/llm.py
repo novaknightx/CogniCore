@@ -72,7 +72,7 @@ class LLM:
 
     def stream(self, messages, max_tokens=300, temperature=0.4):
         self.calls += 1
-        if self.provider == "openai":
+        if self.provider in ("openai", "custom"):
             yield from self._stream_openai(messages, max_tokens=max_tokens, temperature=temperature)
             return
         if self.provider == "gemini":

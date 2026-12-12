@@ -339,10 +339,12 @@ def create_app(cos=None):
 
             if self.path == "/api/provider":
                 provider = (data.get("provider") or "ollama").strip().lower()
+                if provider in ("openai", "custom"):
+                    provider = "custom"
                 model = (data.get("model") or "").strip()
                 base_url = (data.get("base_url") or "").strip()
                 api_key = data.get("api_key")
-                if provider not in ("ollama", "openai", "gemini"):
+                if provider not in ("ollama", "custom", "gemini"):
                     self._send_json({"error": "Unsupported provider"}, 400)
                     return
                 if not model:
