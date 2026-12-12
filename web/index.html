@@ -437,28 +437,28 @@
     .think-dots i:nth-child(3) { animation-delay: .36s; }
     @keyframes thinkDot { 0%,80%,100% { transform: translateY(0); opacity: .3; } 40% { transform: translateY(-4px); opacity: 1; } }
 
-    /* Sidebar quick nav for Notes & Quiz */
-    .side-nav { display: flex; flex-direction: column; gap: 4px; }
+    /* Sidebar quick nav for My notes & Study quiz */
+    .side-nav { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
     .side-nav-btn {
-      width: 100%; padding: 8px 10px; border-radius: 9px; cursor: pointer;
-      border: 1px solid transparent; background: transparent;
-      color: var(--muted); font-size: 13px; font-weight: 500;
+      width: 100%; padding: 10px 12px; border-radius: 10px; cursor: pointer;
+      border: 1px solid var(--border-strong); background: rgba(255,255,255,0.015);
+      color: var(--text); font-size: 13px; font-weight: 500;
       display: flex; align-items: center; justify-content: space-between;
       transition: background .14s, color .14s, border-color .14s;
     }
-    .side-nav-btn:hover { background: var(--surface); color: #fff; border-color: var(--border); }
+    .side-nav-btn:hover { background: var(--surface); color: #fff; border-color: rgba(255,255,255,.22); }
     .side-badge {
       font-size: 10.5px; font-weight: 600; padding: 1px 7px; border-radius: 999px;
       background: rgba(94,234,212,.14); color: var(--mint);
     }
-    .top-actions { display: flex; align-items: center; gap: 8px; }
-    .top-pill-btn {
+    .add-file-btn {
+      height: 34px; padding: 0 12px; border-radius: 9px;
+      border: 1px solid var(--border-strong); background: transparent;
+      color: var(--text); font-size: 12.5px; font-weight: 500; cursor: pointer;
       display: inline-flex; align-items: center; gap: 6px;
-      padding: 6px 11px; border-radius: 9px; font-size: 12.5px; font-weight: 500;
-      border: 1px solid var(--border); background: rgba(255,255,255,0.02); color: var(--text);
-      cursor: pointer; transition: background .15s, border-color .15s;
+      transition: background .15s;
     }
-    .top-pill-btn:hover { background: var(--surface); border-color: rgba(94,234,212,.45); }
+    .add-file-btn:hover { background: var(--surface-2); }
 
     .toggle { display: inline-flex; align-items: center; gap: 4px; cursor: pointer; }
   </style>
@@ -468,20 +468,20 @@
   <aside class="sidebar">
     <div class="brand"><span class="brand-dot"></span> CogniCore</div>
     <button class="new-chat-btn" type="button" onclick="newSession()">+ New chat</button>
+    <div class="side-label">Recent</div>
+    <div class="session-list" id="session-list" style="flex:0 1 auto;max-height:42%;"></div>
     <div class="side-nav">
       <button class="side-nav-btn" type="button" onclick="openInspector('notes', 'kb-section')">
-        <span>&#x1F4DA; Notes &amp; PDFs</span>
+        <span>My notes</span>
         <span class="side-badge" id="side-kb-count">0</span>
       </button>
       <button class="side-nav-btn" type="button" onclick="openInspector('notes', 'quiz-section')">
-        <span>&#x1F9E0; Study Quiz</span>
-        <span class="side-badge">MCQ</span>
+        <span>Study quiz</span>
       </button>
     </div>
-    <div class="side-label">Recent</div>
-    <div class="session-list" id="session-list"></div>
-    <div class="local-card" onclick="openInspector('notes')" title="Open Inspector">
-      <div class="local-top"><span class="local-dot"></span> Running locally</div>
+    <div style="flex:1;"></div>
+    <div class="local-card" onclick="openInspector('notes')" title="Open details">
+      <div class="local-top"><span class="local-dot"></span> Runs on your computer</div>
       <div class="local-sub" id="local-model-label">qwen3:1.7b</div>
     </div>
   </aside>
@@ -490,14 +490,10 @@
   <main class="main" id="main-col">
     <header class="topbar">
       <div class="chat-heading" id="chat-heading">New chat</div>
-      <div class="top-actions">
-        <button class="top-pill-btn" type="button" onclick="openInspector('notes', 'kb-section')">Notes</button>
-        <button class="top-pill-btn" type="button" onclick="openInspector('notes', 'quiz-section')">Quiz</button>
-        <button class="inspector-toggle" id="inspector-btn" type="button" onclick="toggleInspector()">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="15" y1="3" x2="15" y2="21"/></svg>
-          Inspector
-        </button>
-      </div>
+      <button class="inspector-toggle" id="inspector-btn" type="button" onclick="toggleInspector()">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="3" x2="9" y2="21"/></svg>
+        How it works
+      </button>
     </header>
 
     <div class="stage is-home" id="stage">
@@ -507,19 +503,19 @@
         <div class="composer-wrap" id="home-composer-slot"></div>
         <div class="cards-grid">
           <button type="button" class="prompt-card" onclick="usePrompt('My name is Aravind. I am a final-year AIML student. My goal is to get a job building AI systems.')">
-            <strong>Teach my profile</strong>
-            <span>Tell it who you are and what you study</span>
+            <strong>Tell me about you</strong>
+            <span>So answers fit your course and goals</span>
           </button>
           <button type="button" class="prompt-card" onclick="usePrompt('What is my career goal?')">
-            <strong>Recall my goal</strong>
-            <span>Check what it remembers</span>
+            <strong>What do you remember?</strong>
+            <span>See your saved goal</span>
           </button>
           <button type="button" class="prompt-card" onclick="usePrompt('What is overfitting in machine learning?')">
-            <strong>Ask an ML question</strong>
-            <span>Answers from your knowledge base</span>
+            <strong>Ask about your notes</strong>
+            <span>Answers show which file they used</span>
           </button>
           <button type="button" class="prompt-card" onclick="usePrompt('Give me a roadmap to learn AI')">
-            <strong>Plan a roadmap</strong>
+            <strong>Make a study plan</strong>
             <span>Break a goal into steps</span>
           </button>
         </div>
@@ -536,11 +532,11 @@
   <!-- Reusable Composer (moved between home & bottom dock) -->
   <div id="composer-unit" style="width:min(680px,100%);">
     <form class="composer" onsubmit="sendChat(event)">
-      <textarea id="chat-input" rows="1" placeholder="Ask anything, or teach me something about you" onkeydown="if(event.key==='Enter' && !event.shiftKey){ event.preventDefault(); sendChat(event); }" oninput="this.style.height='auto';this.style.height=Math.min(this.scrollHeight,140)+'px';"></textarea>
+      <textarea id="chat-input" rows="1" placeholder="Ask a question, or tell me about yourself" onkeydown="if(event.key==='Enter' && !event.shiftKey){ event.preventDefault(); sendChat(event); }" oninput="this.style.height='auto';this.style.height=Math.min(this.scrollHeight,140)+'px';"></textarea>
       <div class="composer-bar">
         <div class="comp-left">
-          <label class="icon-btn" title="Attach .pdf, .md, or .txt note">
-            +<input type="file" accept=".txt,.md,.pdf" style="display:none;" onchange="uploadKnowledgeFile(event)" />
+          <label class="add-file-btn" title="Attach .pdf, .md, or .txt note">
+            + Add file<input type="file" accept=".txt,.md,.pdf" style="display:none;" onchange="uploadKnowledgeFile(event)" />
           </label>
           <button type="button" class="mode-btn" id="mode-btn" onclick="toggleModeMenu(event)">Mode: Standard</button>
           <div class="mode-menu" id="mode-menu" onclick="event.stopPropagation()">
@@ -822,7 +818,7 @@
 
     function renderState(st) {
       if (!st) return;
-      document.getElementById('local-model-label').textContent = `${st.model} · ${st.semantic_memory ? 'Semantic ON' : 'Offline'}`;
+      document.getElementById('local-model-label').textContent = `${st.model}`;
       const prof = st.profile || {};
       const pKeys = Object.keys(prof);
       document.getElementById('profile-box').innerHTML = pKeys.length
